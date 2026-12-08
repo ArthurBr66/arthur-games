@@ -41,7 +41,7 @@ let vigPass=null;
 const setupPost=()=>{if(composer){composer.dispose&&composer.dispose();composer=null}
  if(!S.hq&&TIER<1)return;
  composer=new ADD.EffectComposer(renderer);composer.addPass(new ADD.RenderPass(scene,camera));
- bloom=new ADD.UnrealBloomPass(new THREE.Vector2(256,256),.28,.45,.95);composer.addPass(bloom);
+ bloom=new ADD.UnrealBloomPass(new THREE.Vector2(256,256),.35,.4,3.2);composer.addPass(bloom);
  composer.addPass(new ADD.OutputPass());vigPass=new ADD.ShaderPass(vignetteShader);composer.addPass(vigPass)};
 
 /* ---------- biomes ---------- */

@@ -42,7 +42,7 @@ let vigPass=null;
 const setupPost=()=>{if(composer){composer.dispose&&composer.dispose();composer=null}
  if(!S.hq&&TIER<1)return;
  composer=new ADD.EffectComposer(renderer);composer.addPass(new ADD.RenderPass(scene,camera));
- bloom=new ADD.UnrealBloomPass(new THREE.Vector2(256,256),.28,.45,.95);composer.addPass(bloom);
+ bloom=new ADD.UnrealBloomPass(new THREE.Vector2(256,256),.35,.4,3.2);composer.addPass(bloom);
  composer.addPass(new ADD.OutputPass());vigPass=new ADD.ShaderPass(vignetteShader);composer.addPass(vigPass)};
 
 /* ---------- biomes ---------- */
@@ -831,7 +831,7 @@ const loop=t=>{const dt=last?Math.min(.05,(t-last)/1000):.016;last=t;try{update(
 const boot2=()=>{if(booted)return;booted=true;chaser=buildChaser();chaser.visible=false;scene.add(chaser);
  blendBio(0,1,0);bioIdx=0;st='menu';prewarm();setBoat(S.boat,S.paint[S.boat]||0);renderHome();
  $('loading').classList.add('off');if(!checkDaily())show('home')};
-window.__sr={step:(n,dt)=>{dt=dt||1/60;if(st==='pause')resume();for(let i=0;i<n;i++){T+=0;update(dt)}try{oc.reflect([PT.pts,wakeMesh,shieldM])}catch(e){}if(composer)composer.render(dt);else renderer.render(scene,camera);return {st,D:Math.round(D),score:Math.round(score),y:pl.y.toFixed(2),crash:pl.crash,why:pl.why}},get st(){return st},start:()=>startRun(),steer,jump,duck,get D(){return D},get score(){return score},ents:()=>ENT.length,setD:v=>{D=v},pow:k=>{PWR[k]=dur(k);if(k==='fly')skyCoins()},S,chase,pl,cam:camera,scene,spawn,laneX};
+window.__sr={step:(n,dt)=>{dt=dt||1/60;if(st==='pause')resume();for(let i=0;i<n;i++){T+=0;update(dt)}try{oc.reflect([PT.pts,wakeMesh,shieldM])}catch(e){}if(composer)composer.render(dt);else renderer.render(scene,camera);return {st,D:Math.round(D),score:Math.round(score),y:pl.y.toFixed(2),crash:pl.crash,why:pl.why}},get st(){return st},start:()=>startRun(),steer,jump,duck,get D(){return D},get score(){return score},ents:()=>ENT.length,setD:v=>{D=v},pow:k=>{PWR[k]=dur(k);if(k==='fly')skyCoins()},S,chase,pl,cam:camera,scene,spawn,laneX,get bloom(){return bloom},get composer(){return composer},renderer,WU,ENV};
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>({S}));
 LOAD.onProgress((d,t)=>{const el=$('ldT');if(el&&!booted)el.textContent='Chargement de l’océan… '+(t?Math.round(d/t*100):0)+' %'});
 setupPost();resize();requestAnimationFrame(loop);
