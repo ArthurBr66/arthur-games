@@ -78,7 +78,7 @@ const buildChaser=()=>{const g=new THREE.Group(),b=buildBoat(1,0,true).clone(tru
  g.add(M(new THREE.BoxGeometry(.04,1.2,.04),MT.steel,0,1.2,.3));
  const crew=[];[[-.25,'standDrive'],[.35,'standDrive']].forEach(([x,p])=>{const h=HUMAN({shirt:'#ff6a1a',skin:'#c98e66',hair:'#111',cap:'#0c2240',glasses:true});h.setPose(POSES[p]);h.root.position.set(x,1.35,.7+x);g.add(h.root);crew.push(h)});
  const txt=textTex('GARDE-CÔTES','#ffffff','#ff6a1a','900 54px Arial',512,96);[-1,1].forEach(s=>decal(g,txt,1.5,.28,s*1.2,.62,.2,s*Math.PI/2));
- g.userData={red:red.material,blue:blue.material};g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g};
+ g.scale.setScalar(.82);g.userData={red:red.material,blue:blue.material};g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g};
 /* birds from real animated models */
 const mixers=[];
 B.flock=()=>{const g=new THREE.Group(),keys=Object.keys(BIRDS);if(!keys.length){return B.gulls()}const k=pick(keys),src=BIRDS[k],n=k==='flamingo'?4:k==='parrot'?3:5;

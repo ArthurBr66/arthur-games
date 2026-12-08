@@ -178,13 +178,13 @@ const startRun=()=>{initAudio();clearWorld();D=0;nx={...NX0};WK.length=0;SEED=CH
  Object.assign(pl,{lane:1,prev:1,x:0,vx:0,y:0,vy:0,air:false,stumble:0,inv:0,crash:false,ct:0,duck:0,ground:0,onBarge:false});PK.forEach(k=>PWR[k]=0);
  score=0;runCoins=0;runKeys=0;runChests=0;revives=0;safe=1;powPending=false;chestPending=false;keyPending=false;bioIdx=-1;clean=0;combo=0;Object.keys(RUN).forEach(k=>RUN[k]=0);
  boatRoot.rotation.set(0,0,0);curSpeed=12;setBoat(S.boat,S.paint[S.boat]||0);prewarm();
- chase.d=3.2;chase.target=3.2;chase.t=2.4;chase.show=true;
+ chase.d=7.4;chase.target=7.4;chase.t=2.4;chase.show=true;
  st='play';camMode='play';show(null);$('hud').classList.add('on');$('tgt').hidden=!CHAL;if(CHAL)$('tgt').textContent='Objectif '+CHAL.p.toLocaleString('fr-FR');S.runs++;save();hint(S.runs<=3);SFX.click()};
 const toMenu=()=>{boatRoot.rotation.set(0,0,0);pl.crash=false;st='menu';camMode='menu';$('hud').classList.remove('on');$('pows').innerHTML='';clearWorld();D=0;nx={...NX0};prewarm();setBoat(S.boat,S.paint[S.boat]||0);show('home');renderHome()};
 const pause=()=>{if(st!=='play')return;st='pause';show('pause');if(A.ctx)A.ctx.suspend()};
 const resume=()=>{if(st!=='pause')return;st='play';show(null);if(A.ctx)A.ctx.resume()};
-const crash=why=>{if(pl.crash)return;pl.crash=true;pl.ct=0;pl.why=why;shake=1;SFX.crash();buzz('crash');splash(pl.x,.2+pl.y,0,60,3.2);for(let i=0;i<20;i++)PT.emit(pl.x,.6+pl.y,0,rnd(-4,4),rnd(2,6),rnd(-3,3),1.2,.15,.1,C('#7a5a3a'),4,1);flashFx(.6);chase.target=2.2};
-const stumble=txt=>{if(pl.inv>0)return;if(chase.t>0&&st==='play'){crash('caught');return}chase.t=4.5;chase.target=3.6;pl.stumble=.4;clean=0;shake=.5;SFX.stumble();buzz('stumble');popTxt(txt||'Accroché !','#ff8a8a');combo=0};
+const crash=why=>{if(pl.crash)return;pl.crash=true;pl.ct=0;pl.why=why;shake=1;SFX.crash();buzz('crash');splash(pl.x,.2+pl.y,0,60,3.2);for(let i=0;i<20;i++)PT.emit(pl.x,.6+pl.y,0,rnd(-4,4),rnd(2,6),rnd(-3,3),1.2,.15,.1,C('#7a5a3a'),4,1);flashFx(.6);chase.target=6.4};
+const stumble=txt=>{if(pl.inv>0)return;if(chase.t>0&&st==='play'){crash('caught');return}chase.t=4.5;chase.target=7.2;pl.stumble=.4;clean=0;shake=.5;SFX.stumble();buzz('stumble');popTxt(txt||'Accroché !','#ff8a8a');combo=0};
 let rvT=0;
 const reviveCost=()=>({k:1<<revives,c:400*(revives+1)});
 const afterCrash=()=>{const c=reviveCost();$('rvCost').textContent=c.k;$('rvCoin').textContent=c.c;$('rvYes').disabled=S.keys<c.k;$('rvAlt').disabled=S.coins+runCoins<c.c;if(S.keys>=c.k||S.coins+runCoins>=c.c){st='revive';rvT=5;show('revive')}else finish()};
@@ -263,10 +263,10 @@ const update=dt=>{
  /* chaser */
  if(chase.t>0&&st==='play'){chase.t-=dt;if(chase.t<=0){chase.target=26}}
  chase.d+=(chase.target-chase.d)*Math.min(1,dt*(chase.target<chase.d?1.6:.7));
- if(chaser){const vis=chase.d<24&&(st==='play'||st==='revive'||st==='over');chaser.visible=vis;if(vis){const cx=lerp(chaser.position.x,pl.x*.9,Math.min(1,dt*2));chaser.position.set(cx,waveH(cx,chase.d)*.6,chase.d);chaser.rotation.set(Math.sin(T*2)*.03,Math.sin(T*.8)*.05,(cx-pl.x)*-.04);
-  const fl=Math.sin(T*16)>0;chaser.userData.red.emissiveIntensity=fl?4:.3;chaser.userData.blue.emissiveIntensity=fl?.3:4;sirenL.position.set(cx,2.2,chase.d);sirenL.color.setHex(fl?0xff2030:0x2050ff);sirenL.intensity=clamp(1-(chase.d-3)/16,0,1)*6;
+ if(chaser){const vis=chase.d<28&&(st==='play'||st==='revive'||st==='over');chaser.visible=vis;if(vis){const cx=lerp(chaser.position.x,pl.x+(pl.x>1?-2.7:2.7),Math.min(1,dt*2));chaser.position.set(cx,waveH(cx,chase.d)*.6,chase.d);chaser.rotation.set(Math.sin(T*2)*.03,Math.sin(T*.8)*.05,(cx-pl.x)*-.04);
+  const fl=Math.sin(T*16)>0;chaser.userData.red.emissiveIntensity=fl?4:.3;chaser.userData.blue.emissiveIntensity=fl?.3:4;sirenL.position.set(cx,2.2,chase.d);sirenL.color.setHex(fl?0xff2030:0x2050ff);sirenL.intensity=clamp(1-(chase.d-7)/16,0,1)*6;
   if(Math.random()<.9)PT.emit(cx+rnd(-.5,.5),.05,chase.d+2.4,rnd(-1,1),0,rnd(1,3),1.2,.5,1.8,foamCol(),0,.6)}else sirenL.intensity=0}
- if(siren&&A.ctx){const near=chaser&&chaser.visible?clamp(1-(chase.d-3)/18,0,1):0;siren.so.frequency.value=Math.sin(T*3.2)>0?760:570;siren.sg.gain.value=lerp(siren.sg.gain.value,near*.05*(st==='play'?1:.4),.2)}
+ if(siren&&A.ctx){const near=chaser&&chaser.visible?clamp(1-(chase.d-7)/18,0,1):0;siren.so.frequency.value=Math.sin(T*3.2)>0?760:570;siren.sg.gain.value=lerp(siren.sg.gain.value,near*.05*(st==='play'?1:.4),.2)}
  const danger=st==='play'&&chase.t>0?1:0;if(danger&&T-heartT>.6){heartT=T;SFX.heart()}
  /* boat visuals */
  const bo=boatObj,L=bo?bo.userData.L:5,foil=bo&&bo.userData.foil,spdF=clamp(curSpeed/42,0,1);
