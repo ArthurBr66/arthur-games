@@ -742,7 +742,7 @@ const update=dt=>{
  PT.update(dt,ws,0);
  /* camera */
  shake*=Math.pow(.02,dt);const sk=shake*.4;let cp,lk;
- if(camMode==='play'){cp=tmpV.set(pl.x*.62,4.1+pl.y*.75+(PWR.fly>0?1.2:0),9+(PWR.turbo>0?1.2:0)-spdF*.6);lk=tmpL.set(pl.x*.78,1+pl.y*.6,-14)}
+ if(camMode==='play'){cp=tmpV.set(pl.x*.6,5+pl.y*.75+(PWR.fly>0?1.2:0),11.5+(PWR.turbo>0?1.4:0)-spdF*.8);lk=tmpL.set(pl.x*.75,1.2+pl.y*.6,-16)}
  else if(camMode==='garage'){const a=T*.22+gDrag;cp=tmpV.set(Math.sin(a)*7.6,2.3,Math.cos(a)*7.6);lk=tmpL.set(0,.9,0)}
  else{const a=T*.1;cp=tmpV.set(Math.sin(a)*10,3.2,Math.cos(a)*7+3);lk=tmpL.set(0,1.1,-1)}
  const kf=1-Math.exp(-dt*(camMode==='play'?7:2.5));camPos.lerp(cp,kf);camLook.lerp(lk,kf);
