@@ -60,7 +60,7 @@ $('uB').onclick=()=>{initAudio();SFX.click();show('upg');renderUps()};$('oB').on
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{SFX.click();if(st==='garage'){st='menu';camMode='menu';setBoat(S.boat,S.paint[S.boat]||0)}show('home');renderHome()});
 $('pauseB').onclick=e=>{e.stopPropagation();pause()};$('resB').onclick=resume;$('quitB').onclick=()=>{if(A.ctx)A.ctx.resume();toMenu()};
 $('rvYes').onclick=()=>doRevive(true);$('rvAlt').onclick=()=>doRevive(false);$('rvNo').onclick=()=>{if(st==='revive')finish()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+const DEV=/[?&]dev/.test(location.search);document.addEventListener('visibilitychange',()=>{if(document.hidden&&!DEV)pause()});
 let gd0=null;cv.addEventListener('pointerdown',e=>{if(st==='garage')gd0=e.clientX});addEventListener('pointermove',e=>{if(st==='garage'&&gd0!==null){gDrag+=(e.clientX-gd0)*.01;gd0=e.clientX}});addEventListener('pointerup',()=>gd0=null);
 
 /* ---------- boot ---------- */
