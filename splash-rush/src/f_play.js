@@ -3,7 +3,7 @@ const KIND={rock:'obs',navbuoy:'obs',yacht:'obs',sail:'obs',container:'obs',buoy
 const DIM={rock:[1.15,1.15,2.6],navbuoy:[.85,.9,2.8],yacht:[1.25,3.8,3],sail:[.95,2.2,5.4],container:[1.2,3,1.8],buoys:[1.55,.35,.55],debris:[1.45,.6,.55],oncoming:[.95,3.2,1.8],jetski:[.55,1.1,1.4],ramp:[1.3,2.3,1.25]};
 const FAR=['cliff','lighthouse','island','bung','wreck','temple','galleon','mount'];
 /* ---------- draw-call reduction: merge static meshes of an object by material ---------- */
-const BAKE=new Set(['island','cliff','bung','yacht','oncoming','sail','farsail','container','barge','bargeOn','bridge','buoys','debris','jetski','navbuoy','wreck','temple','galleon','mount','lbuoy','balloon','chest']);
+const BAKE=new Set(['coral','island','cliff','bung','yacht','oncoming','sail','farsail','container','barge','bargeOn','bridge','buoys','debris','jetski','navbuoy','wreck','temple','galleon','mount','lbuoy','balloon','chest']);
 const bake=root=>{const keep=new Set();Object.values(root.userData||{}).forEach(v=>{if(v&&v.isObject3D)v.traverse(o=>keep.add(o))});
  root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),groups=new Map(),dead=[];
  root.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||o.isInstancedMesh||keep.has(o)||o.morphTargetInfluences)return;const mats=Array.isArray(o.material)?null:o.material;if(!mats)return;
@@ -274,7 +274,7 @@ const update=dt=>{
  /* chaser */
  if(chase.t>0&&st==='play'){chase.t-=dt;if(chase.t<=0){chase.target=26}}
  chase.d+=(chase.target-chase.d)*Math.min(1,dt*(chase.target<chase.d?1.6:.7));
- if(chaser){const vis=chase.d<28&&(st==='play'||st==='revive'||st==='over');chaser.visible=vis;if(vis){const cx=lerp(chaser.position.x,pl.x+(pl.x>1?-2.7:2.7),Math.min(1,dt*2));chaser.position.set(cx,waveH(cx,chase.d)*.6,chase.d);chaser.rotation.set(Math.sin(T*2)*.03,Math.sin(T*.8)*.05,(cx-pl.x)*-.04);
+ if(chaser){const vis=chase.d<17&&(st==='play'||st==='revive'||st==='over');chaser.visible=vis;if(vis){const cx=lerp(chaser.position.x,pl.x+(pl.x>1?-2.7:2.7),Math.min(1,dt*2));chaser.position.set(cx,waveH(cx,chase.d)*.6,chase.d);chaser.rotation.set(Math.sin(T*2)*.03,Math.sin(T*.8)*.05,(cx-pl.x)*-.04);
   const fl=Math.sin(T*16)>0;chaser.userData.red.emissiveIntensity=fl?4:.3;chaser.userData.blue.emissiveIntensity=fl?.3:4;sirenL.position.set(cx,2.2,chase.d);sirenL.color.setHex(fl?0xff2030:0x2050ff);sirenL.intensity=clamp(1-(chase.d-7)/16,0,1)*(chase.t>0?1:.3);
   if(Math.random()<.9)PT.emit(cx+rnd(-.5,.5),.05,chase.d+2.4,rnd(-1,1),0,rnd(1,3),1.2,.5,1.8,foamCol(),0,.6)}else sirenL.intensity=0}
  if(siren&&A.ctx){const near=chaser&&chaser.visible?clamp(1-(chase.d-7)/18,0,1):0;siren.so.frequency.value=Math.sin(T*3.2)>0?760:570;siren.sg.gain.value=lerp(siren.sg.gain.value,near*.05*(st==='play'?1:.4),.2)}
