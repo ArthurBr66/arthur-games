@@ -129,5 +129,22 @@ const buildBoat=(t,pi,noCrew)=>{const key=t+'-'+pi+(noCrew?'n':'-p'+S.pilot);if(
   const pod=new THREE.Group();pod.position.set(0,-.98,2.3);pod.add(M(new THREE.CylinderGeometry(.08,.05,.4,12).rotateX(Math.PI/2),st));const pr=new THREE.Group();pr.position.z=.24;for(let i=0;i<3;i++){const b=M(new THREE.BoxGeometry(.2,.01,.06),MT.steel);b.position.set(Math.cos(i*TAU/3)*.1,Math.sin(i*TAU/3)*.1,0);b.rotation.set(.5,0,i*TAU/3);pr.add(b)}pod.add(pr);pod.userData.prop=pr;g.add(addProps(pod));
   if(!noCrew){crew=captain({shirt:'#121418',glasses:true},'sit',-.3,.32,.55);g.add(crew.root)}navLights(g,.8,.55,-1.4);hw=.9;g.userData.foil=true;
  }
+ /* ---- livery & personality: every boat gets its own look ---- */
+ const LV=[{a:'#f3d27a',b:'#1a1c22',port:'PORTOFINO',font:'italic 900 92px Georgia'},{a:'#ff6a1a',b:'#f4f4f2',port:'BIARRITZ',font:'900 84px Arial'},{a:'#ffffff',b:'#111317',port:'MONACO',font:'italic 900 96px Arial'},{a:'#c9a227',b:'#0d2244',port:'ST-TROPEZ',font:'italic 900 86px Georgia'},{a:'#c9a227',b:'#0c2240',port:'CANNES',font:'700 88px Georgia'},{a:'#19d3e6',b:'#0b0d12',port:'NICE',font:'900 86px Arial'}][t];
+ const acc=MP(LV.a,.25,LV.a==='#ffffff'?0:.35),dark=MP(LV.b,.25,.1);
+ if(H&&t!==3){const N=H.length-1;
+  const band=(y1,y2,m,k)=>{g.add(loft(H,0,Math.round(N*k),h=>[[h.hw*1.006,h.g*y1],[h.hw*1.006,h.g*y2]],m));g.add(loft(H,0,Math.round(N*k),h=>[[-h.hw*1.006,h.g*y2],[-h.hw*1.006,h.g*y1]],m))};
+  if(t!==0)band(.62,.74,acc,.96);band(.5,.56,t===0?acc:dark,.9);
+  g.add(loft(H,0,N,h=>[[h.hw*.972,.15],[h.hw*.975,.21]],dark));g.add(loft(H,0,N,h=>[[-h.hw*.975,.21],[-h.hw*.972,.15]],dark));
+  const h0=H[0];
+  if(t!==0){const nm=textTex(BOATS[t].n.toUpperCase(),LV.a==='#ffffff'?'#ffffff':LV.a,null,LV.font,512,128);decal(g,nm,Math.min(1.4,h0.hw*1.35),.32,0,h0.g*.62,h0.z+.013,0)}
+  decal(g,textTex(LV.port,'#ffffff',null,'800 54px Arial',512,80),Math.min(.9,h0.hw*.9),.13,0,h0.g*.36,h0.z+.013,0);
+  if(t===0||t===4||t===5){const sp=M(new THREE.BoxGeometry(h0.hw*1.75,.06,.5),MT.teak,0,.24,h0.z+.26);g.add(sp);
+   [-1,1].forEach(s=>{const lad=new THREE.Group();lad.position.set(s*h0.hw*.55,.24,h0.z+.5);for(let k=0;k<3;k++)lad.add(M(new THREE.CylinderGeometry(.012,.012,.22,6).rotateZ(Math.PI/2),MT.chrome,0,-.08-k*.12,0));[-1,1].forEach(q=>lad.add(M(new THREE.CylinderGeometry(.012,.012,.42,6),MT.chrome,q*.11,-.16,0)));if(s>0)g.add(lad)});
+   const pts=[];for(let i=0;i<=8;i++){const a=i/8;pts.push(V3(lerp(-h0.hw*.85,h0.hw*.85,a),h0.g+.32,h0.z-.05+Math.sin(a*Math.PI)*.06))}g.add(railTube(pts,.018,MT.chrome));[-.85,0,.85].forEach(f=>g.add(M(new THREE.CylinderGeometry(.012,.012,.32,6),MT.chrome,f*h0.hw,h0.g+.16,h0.z-.05)))}
+  g.add(M(new THREE.SphereGeometry(.045,8,6),MT.warmL,0,h0.g+.08,h0.z+.02))}
+ if(t===2){const sp=textTex('MARLIN · RACING','#111317','#ffc400','900 50px Arial',512,72);[-1,1].forEach(s=>{const hh=hAt(H,-1.4);decal(g,sp,1.2,.17,s*(hh.hw+.012),.42,-1.4,s*Math.PI/2)})}
+ if(t===5){const glow=new THREE.PointLight(0x19d3e6,0,6,2);glow.position.set(0,-.2,0);g.add(glow);g.userData.under=glow}
+ if(crew){const sc=new THREE.Mesh(new THREE.PlaneGeometry(.09,.5,1,6).translate(0,-.25,0),MS(LV.a==='#ffffff'?'#d0101e':LV.a,.8,0,{side:THREE.DoubleSide}));sc.position.set(.04,.55,.06);sc.rotation.x=1.25;crew.J.neck.add(sc);crew.root.userData.scarf=sc;crew.J.head.scale.setScalar(1.1)}
  g.traverse(c=>{if(c.isMesh){c.castShadow=true;c.receiveShadow=true}});g.userData.L=L;g.userData.hw=hw;g.userData.crew=crew;g.userData.props=props;BCACHE[key]=g;return g};
 

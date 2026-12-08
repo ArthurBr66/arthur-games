@@ -47,11 +47,11 @@ const setupPost=()=>{if(composer){composer.dispose&&composer.dispose();composer=
 
 /* ---------- biomes ---------- */
 const BIO=[
- {n:'Lagon turquoise',s:'Eaux cristallines et récifs de corail',hdri:'kloofendal_43d_clear_puresky',az:-1.0,gain:.95,shal:'#4fe8da',deep:'#0a86b4',clar:.34,floor:'#f1e1b6',caus:1,fogN:150,fogF:460,hemiI:.55,sunI:2.6,amp:.5,foam:.4,bio:0,floorL:1,sunUp:1,night:0},
- {n:'Riviera',s:'Falaises, villas et dauphins',hdri:'kloofendal_38d_partly_cloudy_puresky',az:-2.1,gain:.9,shal:'#22a8de',deep:'#042f74',clar:.62,floor:'#cdb98f',caus:.55,fogN:140,fogF:440,hemiI:.5,sunI:2.5,amp:.8,foam:.6,bio:0,floorL:.8,sunUp:1,night:0},
- {n:'Coucher de soleil',s:'Les baleines dansent au loin',hdri:'qwantani_sunset_puresky',az:-1.57,gain:1,shal:'#c9806a',deep:'#262559',clar:.78,floor:'#8a6a6a',caus:.25,fogN:110,fogF:400,hemiI:.45,sunI:2.3,amp:.7,foam:.5,bio:0,floorL:.55,sunUp:1,night:.15},
- {n:'Récif des épaves',s:'Épaves et trésors engloutis',hdri:'qwantani_mid_morning_puresky',az:-.6,gain:.95,shal:'#36d6ae',deep:'#085868',clar:.44,floor:'#c9bf98',caus:.85,fogN:130,fogF:430,hemiI:.55,sunI:2.4,amp:.65,foam:.5,bio:0,floorL:.9,sunUp:1,night:0},
- {n:'Nuit bioluminescente',s:'Le plancton s’illumine sous la coque',hdri:'qwantani_night_puresky',az:-1.9,gain:1.6,shal:'#123c6a',deep:'#010818',clar:.8,floor:'#2c3a4c',caus:.12,fogN:80,fogF:320,hemiI:.35,sunI:.55,amp:.55,foam:.35,bio:1,floorL:.3,sunUp:.35,night:1}
+ {n:'Lagon turquoise',s:'Eaux cristallines et récifs de corail',hdri:'kloofendal_43d_clear_puresky',az:.9,gain:1,shal:'#25c4d8',deep:'#06608e',clar:.55,floor:'#efdcae',caus:.45,fogN:160,fogF:480,hemiI:.6,sunI:2.7,amp:.55,foam:.5,bio:0,floorL:1,sunUp:1,night:0},
+ {n:'Riviera',s:'Falaises, villas et dauphins',hdri:'kloofendal_38d_partly_cloudy_puresky',az:1.3,gain:1,shal:'#1b8fd0',deep:'#03306e',clar:.72,floor:'#cdb98f',caus:.3,fogN:150,fogF:460,hemiI:.6,sunI:2.6,amp:.8,foam:.6,bio:0,floorL:.8,sunUp:1,night:0},
+ {n:'Heure dorée',s:'Les baleines dansent au loin',hdri:'qwantani_late_afternoon_puresky',az:1.1,gain:1,shal:'#2a9cc4',deep:'#0a3a6a',clar:.75,floor:'#b89a7a',caus:.25,fogN:140,fogF:440,hemiI:.62,sunI:2.6,amp:.7,foam:.55,bio:0,floorL:.7,sunUp:1,night:0},
+ {n:'Récif des épaves',s:'Épaves et trésors engloutis',hdri:'qwantani_mid_morning_puresky',az:.6,gain:1,shal:'#20bfae',deep:'#055a6a',clar:.6,floor:'#c9bf98',caus:.4,fogN:150,fogF:460,hemiI:.62,sunI:2.6,amp:.65,foam:.5,bio:0,floorL:.9,sunUp:1,night:0},
+ {n:'Grand large',s:'Houle, cargos et goélands',hdri:'syferfontein_18d_clear_puresky',az:1.6,gain:1,shal:'#1478c0',deep:'#022a5e',clar:.82,floor:'#9a9a8a',caus:.15,fogN:160,fogF:480,hemiI:.6,sunI:2.7,amp:.95,foam:.7,bio:0,floorL:.6,sunUp:1,night:0}
 ];
 const BL=900;
 const ENV=BIO.map(()=>({tex:null,pm:null,rot:0,sun:new THREE.Vector3(.3,.6,-.7).normalize(),sunC:new THREE.Color(1,.95,.85),hor:new THREE.Color(.75,.85,.95),top:new THREE.Color(.25,.5,.9),ready:false}));
