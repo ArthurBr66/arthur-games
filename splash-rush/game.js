@@ -497,7 +497,7 @@ const DIM={rock:[1.15,1.15,2.6],navbuoy:[.85,.9,2.8],yacht:[1.25,3.8,3],sail:[.9
 const FAR=['cliff','lighthouse','island','bung','wreck','temple','galleon','mount'];
 /* ---------- draw-call reduction: merge static meshes of an object by material ---------- */
 const BAKE=new Set(['coin','coral','island','cliff','bung','yacht','oncoming','sail','farsail','container','barge','bargeOn','bridge','buoys','debris','jetski','navbuoy','wreck','temple','galleon','mount','lbuoy','balloon','chest']);
-const VCM={};const bake=root=>{const keep=new Set();Object.values(root.userData||{}).forEach(v=>{(Array.isArray(v)?v:[v]).forEach(x=>{if(x&&x.root&&x.root.isObject3D)x=x.root;if(x&&x.isObject3D)x.traverse(o=>keep.add(o))})});
+const VCM={};const bake=root=>{const keep=new Set();Object.entries(root.userData||{}).forEach(([kk,v])=>{if(kk==='sway')return;(Array.isArray(v)?v:[v]).forEach(x=>{if(x&&x.root&&x.root.isObject3D)x=x.root;if(x&&x.isObject3D)x.traverse(o=>keep.add(o))})});
  root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),groups=new Map(),dead=[];
  root.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||o.isInstancedMesh||keep.has(o)||o.morphTargetInfluences)return;const mats=Array.isArray(o.material)?null:o.material;if(!mats)return;
   let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();for(const k of Object.keys(g.attributes))if(!['position','normal','uv'].includes(k))g.deleteAttribute(k);
