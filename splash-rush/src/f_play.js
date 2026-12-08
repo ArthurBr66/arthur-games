@@ -158,7 +158,7 @@ const steer=d=>{if(st!=='play'||pl.crash)return;const nl=clamp(pl.lane+d,0,2);if
  const bl=blockedLane(nl);if(bl){stumble(bl==='bridge'?'Pile de pont !':'Coque de barge !');pl.vx=d*6;return}
  pl.prev=pl.lane;pl.lane=nl;pl.laneT=.35;SFX.swish(d);buzz('lane');hintStep(1)};
 const jump=()=>{if(st!=='play'||pl.crash)return;if(!pl.air){pl.vy=PWR.fly>0?16:9.8;pl.air=true;pl.duck=0;SFX.jump();buzz('jump');splash(pl.x,pl.ground,0,14,1.2);RUN.jumps++;mEvent('jumps');hintStep(2)}};
-const duck=()=>{if(st!=='play'||pl.crash)return;if(pl.air){pl.vy=-18;return}pl.duck=.8;SFX.duck();buzz('duck');hintStep(3)};
+const duck=()=>{if(st!=='play'||pl.crash)return;if(pl.air){pl.vy=-18;return}pl.duck=1;SFX.duck();buzz('duck');hintStep(3)};
 
 /* ---------- missions ---------- */
 const MT_={coins:['Ramasse {n} pièces en une course',120,1],jumps:['Saute {n} fois',14,0],ducks:['Baisse-toi {n} fois sous un obstacle',5,0],near:['Frôle {n} obstacles',8,0],ramps:['Monte sur {n} barges',4,0],pows:['Attrape {n} bonus',4,0],dist:['Parcours {n} m en une course',1200,1],score:['Fais {n} points en une course',6000,1],chests:['Trouve {n} coffre',1,0],clean:['Parcours {n} m sans accrochage',700,1],keys:['Trouve {n} clé',1,0]};
@@ -264,13 +264,13 @@ const update=dt=>{
  if(chase.t>0&&st==='play'){chase.t-=dt;if(chase.t<=0){chase.target=26}}
  chase.d+=(chase.target-chase.d)*Math.min(1,dt*(chase.target<chase.d?1.6:.7));
  if(chaser){const vis=chase.d<28&&(st==='play'||st==='revive'||st==='over');chaser.visible=vis;if(vis){const cx=lerp(chaser.position.x,pl.x+(pl.x>1?-2.7:2.7),Math.min(1,dt*2));chaser.position.set(cx,waveH(cx,chase.d)*.6,chase.d);chaser.rotation.set(Math.sin(T*2)*.03,Math.sin(T*.8)*.05,(cx-pl.x)*-.04);
-  const fl=Math.sin(T*16)>0;chaser.userData.red.emissiveIntensity=fl?4:.3;chaser.userData.blue.emissiveIntensity=fl?.3:4;sirenL.position.set(cx,2.2,chase.d);sirenL.color.setHex(fl?0xff2030:0x2050ff);sirenL.intensity=clamp(1-(chase.d-7)/16,0,1)*2.2;
+  const fl=Math.sin(T*16)>0;chaser.userData.red.emissiveIntensity=fl?4:.3;chaser.userData.blue.emissiveIntensity=fl?.3:4;sirenL.position.set(cx,2.2,chase.d);sirenL.color.setHex(fl?0xff2030:0x2050ff);sirenL.intensity=clamp(1-(chase.d-7)/16,0,1)*(chase.t>0?1:.3);
   if(Math.random()<.9)PT.emit(cx+rnd(-.5,.5),.05,chase.d+2.4,rnd(-1,1),0,rnd(1,3),1.2,.5,1.8,foamCol(),0,.6)}else sirenL.intensity=0}
  if(siren&&A.ctx){const near=chaser&&chaser.visible?clamp(1-(chase.d-7)/18,0,1):0;siren.so.frequency.value=Math.sin(T*3.2)>0?760:570;siren.sg.gain.value=lerp(siren.sg.gain.value,near*.05*(st==='play'?1:.4),.2)}
  const danger=st==='play'&&chase.t>0?1:0;if(danger&&T-heartT>.6){heartT=T;SFX.heart()}
  /* boat visuals */
  const bo=boatObj,L=bo?bo.userData.L:5,foil=bo&&bo.userData.foil,spdF=clamp(curSpeed/42,0,1);
- const hB=waveH(pl.x,-L/2),hS=waveH(pl.x,L/2),hL=waveH(pl.x-1,0),hR=waveH(pl.x+1,0);const ride=foil&&!pl.onBarge?clamp(curSpeed/14,0,1)*.6:0,dk=pl.duck>0?smooth(0,.15,pl.duck)*smooth(.8,.6,pl.duck):0;
+ const hB=waveH(pl.x,-L/2),hS=waveH(pl.x,L/2),hL=waveH(pl.x-1,0),hR=waveH(pl.x+1,0);const ride=foil&&!pl.onBarge?clamp(curSpeed/14,0,1)*.6:0,dk=pl.duck>0?smooth(0,.15,pl.duck)*smooth(1,.8,pl.duck):0;
  boatRoot.position.set(pl.x,pl.y+ride-dk*.32+Math.sin(T*2.1)*.02,0);
  if(pl.crash){boatRoot.rotation.y+=dt*3*Math.max(0,1-pl.ct);boatRoot.rotation.z=lerp(boatRoot.rotation.z,.6,dt*3)}
  else{boatRoot.rotation.order='YXZ';boatRoot.rotation.x=(pl.air?clamp(pl.vy*.03,-.3,.35):0)+.03+spdF*.045+(pl.onBarge?0:Math.atan2(hB-hS,L)*.7)*(pl.air?0:1)-dk*.12;boatRoot.rotation.z=clamp(-pl.vx*.05,-.35,.35)+(pl.onBarge?0:(hL-hR)*.3);boatRoot.rotation.y=clamp(-pl.vx*.035,-.25,.25)}

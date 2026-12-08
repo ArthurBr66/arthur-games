@@ -20,7 +20,7 @@ scene.fog=new THREE.Fog(0xffffff,80,250);
 const hemi=new THREE.HemisphereLight(0xffffff,0xffffff,.55);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffffff,2.4);sun.castShadow=true;sun.shadow.mapSize.set(TIER>=2?2048:1024,TIER>=2?2048:1024);{const c=sun.shadow.camera;c.left=-9;c.right=9;c.top=12;c.bottom=-9;c.near=1;c.far=120}sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;scene.add(sun,sun.target);
 const boatLight=new THREE.PointLight(0xffd9a0,0,16,2);scene.add(boatLight);
-const sirenL=new THREE.PointLight(0x2050ff,0,22,2);scene.add(sirenL);
+const sirenL=new THREE.PointLight(0x2050ff,0,9,2);scene.add(sirenL);
 const oc=makeOcean({renderer,scene,camera,size:[300,340],floorY:-6.5});oc.water.position.z=-135;oc.seabed.position.z=-135;const WU=oc.U;
 const waveH=(x,z)=>oc.waveH(x,z,WU.uT.value,WU.uD.value);
 
