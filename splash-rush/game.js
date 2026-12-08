@@ -14,7 +14,7 @@ const Rr=(a,b)=>a+R()*(b-a),Rp=a=>a[Math.floor(R()*a.length)];
 /* ---------- renderer ---------- */
 const cv=$('c');
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:TIER<2?true:false,powerPreference:'high-performance'});
-renderer.useLegacyLights=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+renderer.useLegacyLights=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(60,1,.1,900);camera.layers.enable(1);
 scene.fog=new THREE.Fog(0xffffff,80,250);
@@ -34,6 +34,7 @@ void main(){vec2 c=vUv-.5;float r=length(c);vec2 uv=vUv;
  if(uSpeed>0.){uv=.5+c*(1.-uSpeed*.035*r);}
  vec3 col=texture2D(tDiffuse,uv).rgb;
  if(uSpeed>0.){vec3 s=vec3(0.);for(int i=1;i<6;i++){s+=texture2D(tDiffuse,.5+c*(1.-uSpeed*.012*float(i)*r)).rgb;}col=mix(col,s/5.,uSpeed*smoothstep(.18,.6,r)*.8);}
+ float lum=dot(col,vec3(.299,.587,.114));col=max(mix(vec3(lum),col,1.22),0.);col=(col-.5)*1.07+.5;
  float v=smoothstep(.85,.25,r);col*=mix(.72,1.,v);
  float pulse=.5+.5*sin(uT*9.);col=mix(col,col*vec3(1.25,.55,.5),uDanger*smoothstep(.25,.75,r)*(.55+.45*pulse));
  col=mix(col,vec3(dot(col,vec3(.33)))*vec3(.85,1.05,1.15),uUnder*.25);
