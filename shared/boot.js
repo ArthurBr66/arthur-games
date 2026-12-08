@@ -27,11 +27,13 @@ window.DEVICE={mobile,tier:mobile?1:2};
 const P={total:0,done:0,fns:[]};
 const tick=()=>P.fns.forEach(f=>{try{f(P.done,P.total)}catch(e){}});
 const track=pr=>{P.total++;tick();return pr.finally(()=>{P.done++;tick()})};
-const gl=new GLTFLoader(),rl=new RGBELoader(),tl=new THREE.TextureLoader();
+const PHMAP={},mgr=new THREE.LoadingManager();mgr.setURLModifier(u=>{for(const k in PHMAP)if(u.endsWith('/'+k))return PHMAP[k];return u});
+const gl=new GLTFLoader(mgr),rl=new RGBELoader(),tl=new THREE.TextureLoader();
 gl.setCrossOrigin('anonymous');tl.setCrossOrigin('anonymous');
 const cache={};
 window.LOAD={
  onProgress:f=>{P.fns.push(f);f(P.done,P.total)},
+ ph:(id,res)=>cache['ph:'+id]||(cache['ph:'+id]=track(fetch('https://api.polyhaven.com/files/'+id).then(r=>r.json()).then(f=>{const g=f.gltf[res||'1k'].gltf;for(const k in g.include)PHMAP[k]=g.include[k].url;return new Promise((ok,ko)=>gl.load(g.url,ok,undefined,ko))}))),
  gltf:url=>cache[url]||(cache[url]=track(new Promise((res,rej)=>gl.load(url,res,undefined,rej)))),
  hdr:url=>cache[url]||(cache[url]=track(new Promise((res,rej)=>rl.load(url,t=>{t.mapping=THREE.EquirectangularReflectionMapping;res(t)},undefined,rej)))),
  tex:(url,srgb)=>cache[url]||(cache[url]=track(new Promise((res,rej)=>tl.load(url,t=>{t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;res(t)},undefined,rej)))),

@@ -46,11 +46,11 @@ const setupPost=()=>{if(composer){composer.dispose&&composer.dispose();composer=
 
 /* ---------- biomes ---------- */
 const BIO=[
- {n:'Lagon turquoise',s:'Eaux cristallines et récifs de corail',hdri:'kloofendal_48d_partly_cloudy_puresky',az:-1.0,gain:.95,shal:'#4fe8da',deep:'#0a86b4',clar:.34,floor:'#f1e1b6',caus:1,fogN:90,fogF:280,hemiI:.55,sunI:2.6,amp:.5,foam:.4,bio:0,floorL:1,sunUp:1,night:0},
- {n:'Riviera',s:'Falaises, villas et dauphins',hdri:'qwantani_puresky',az:-2.1,gain:.9,shal:'#22a8de',deep:'#042f74',clar:.62,floor:'#cdb98f',caus:.55,fogN:90,fogF:280,hemiI:.5,sunI:2.5,amp:.8,foam:.6,bio:0,floorL:.8,sunUp:1,night:0},
- {n:'Coucher de soleil',s:'Les baleines dansent au loin',hdri:'belfast_sunset_puresky',az:-1.57,gain:1,shal:'#c9806a',deep:'#262559',clar:.78,floor:'#8a6a6a',caus:.25,fogN:70,fogF:260,hemiI:.45,sunI:2.3,amp:.7,foam:.5,bio:0,floorL:.55,sunUp:1,night:.15},
- {n:'Récif des épaves',s:'Épaves et trésors engloutis',hdri:'kloppenheim_02_puresky',az:-.6,gain:.95,shal:'#36d6ae',deep:'#085868',clar:.44,floor:'#c9bf98',caus:.85,fogN:80,fogF:270,hemiI:.55,sunI:2.4,amp:.65,foam:.5,bio:0,floorL:.9,sunUp:1,night:0},
- {n:'Nuit bioluminescente',s:'Le plancton s’illumine sous la coque',hdri:'satara_night_no_lamps',az:-1.9,gain:1.6,shal:'#123c6a',deep:'#010818',clar:.8,floor:'#2c3a4c',caus:.12,fogN:55,fogF:240,hemiI:.35,sunI:.55,amp:.55,foam:.35,bio:1,floorL:.3,sunUp:.35,night:1}
+ {n:'Lagon turquoise',s:'Eaux cristallines et récifs de corail',hdri:'kloofendal_48d_partly_cloudy_puresky',az:-1.0,gain:.95,shal:'#4fe8da',deep:'#0a86b4',clar:.34,floor:'#f1e1b6',caus:1,fogN:150,fogF:460,hemiI:.55,sunI:2.6,amp:.5,foam:.4,bio:0,floorL:1,sunUp:1,night:0},
+ {n:'Riviera',s:'Falaises, villas et dauphins',hdri:'qwantani_puresky',az:-2.1,gain:.9,shal:'#22a8de',deep:'#042f74',clar:.62,floor:'#cdb98f',caus:.55,fogN:140,fogF:440,hemiI:.5,sunI:2.5,amp:.8,foam:.6,bio:0,floorL:.8,sunUp:1,night:0},
+ {n:'Coucher de soleil',s:'Les baleines dansent au loin',hdri:'belfast_sunset_puresky',az:-1.57,gain:1,shal:'#c9806a',deep:'#262559',clar:.78,floor:'#8a6a6a',caus:.25,fogN:110,fogF:400,hemiI:.45,sunI:2.3,amp:.7,foam:.5,bio:0,floorL:.55,sunUp:1,night:.15},
+ {n:'Récif des épaves',s:'Épaves et trésors engloutis',hdri:'kloppenheim_02_puresky',az:-.6,gain:.95,shal:'#36d6ae',deep:'#085868',clar:.44,floor:'#c9bf98',caus:.85,fogN:130,fogF:430,hemiI:.55,sunI:2.4,amp:.65,foam:.5,bio:0,floorL:.9,sunUp:1,night:0},
+ {n:'Nuit bioluminescente',s:'Le plancton s’illumine sous la coque',hdri:'satara_night_no_lamps',az:-1.9,gain:1.6,shal:'#123c6a',deep:'#010818',clar:.8,floor:'#2c3a4c',caus:.12,fogN:80,fogF:320,hemiI:.35,sunI:.55,amp:.55,foam:.35,bio:1,floorL:.3,sunUp:.35,night:1}
 ];
 const BL=900;
 const ENV=BIO.map(()=>({tex:null,pm:null,rot:0,sun:new THREE.Vector3(.3,.6,-.7).normalize(),sunC:new THREE.Color(1,.95,.85),hor:new THREE.Color(.75,.85,.95),top:new THREE.Color(.25,.5,.9),ready:false}));
@@ -81,9 +81,9 @@ const blendBio=(i0,i1,f)=>{const a=BIO[i0],b=BIO[i1],A=ENV[i0],B2=ENV[i1].ready?
 const bioAt=d=>Math.floor(Math.max(0,d)/BL)%5;
 
 /* ---------- assets ---------- */
-const GL={};const ASSETS_ESSENTIAL=[['rocks',ASSET.ph('rock_moss_set_01')],['buoy',ASSET.ph('ocean_buoy')],['barrel',ASSET.ph('Barrel_01')],['crate',ASSET.ph('wooden_crate_01')],['chest',ASSET.ph('treasure_chest')],['lifebuoy',ASSET.ph('lifebuoy')],
+const GL={};const ASSETS_ESSENTIAL=[['rocks','ph:rock_moss_set_01'],['buoy','ph:ocean_buoy'],['barrel','ph:Barrel_01'],['crate','ph:wooden_crate_01'],['chest','ph:treasure_chest'],['lifebuoy','ph:lifebuoy'],
  ['stork',ASSET.j('models/gltf/Stork.glb')],['flamingo',ASSET.j('models/gltf/Flamingo.glb')],['parrot',ASSET.j('models/gltf/Parrot.glb')]];
-const ASSETS_LATER=[['ship',ASSET.ph('dutch_ship_medium')],['mount',ASSET.ph('mountainside')],['barrels',ASSET.ph('wooden_barrels_01')]];
+const ASSETS_LATER=[['ship','ph:dutch_ship_medium'],['mount','ph:mountainside'],['barrels','ph:wooden_barrels_01']];
 const prepModel=(root,size,axis)=>{root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.envMapIntensity=1}}});const b=new THREE.Box3().setFromObject(root),s=new THREE.Vector3();b.getSize(s);const k=size/(axis==='y'?s.y:axis==='x'?s.x:Math.max(s.x,s.y,s.z));root.scale.multiplyScalar(k);const b2=new THREE.Box3().setFromObject(root),c=new THREE.Vector3();b2.getCenter(c);root.position.x-=c.x;root.position.z-=c.z;root.position.y-=b2.min.y;const g=new THREE.Group();g.add(root);return g};
 const PBR={};
 const loadPBR=()=>{[['teak','teak_veneer'],['cherry','lacquered_cherry_wood'],['leather','leather_white'],['rust','rusty_metal'],['corr','corrugated_iron'],['stone','rustic_stone_wall'],['planks','weathered_planks']].forEach(([k,id])=>LOAD.pbr(id).then(t=>{PBR[k]=t;applyPBR(k)}).catch(()=>{}))};
@@ -93,9 +93,9 @@ const setPBR=(mat,k,rep)=>onPBR(k,t=>{const m=t.map.clone(),n=t.normalMap.clone(
 let assetsReady=false;
 const loadAssets=async()=>{
  const hd=BIO.map((b,i)=>()=>LOAD.hdr(ASSET.hdri(b.hdri,'1k')).then(t=>analyseHDR(i,t)).catch(e=>console.warn('hdr',b.hdri,e)));
- const ess=ASSETS_ESSENTIAL.map(([k,u])=>LOAD.gltf(u).then(g=>{GL[k]=g}).catch(e=>console.warn('asset',k,e)));
+ const ess=ASSETS_ESSENTIAL.map(([k,u])=>(u.startsWith('ph:')?LOAD.ph(u.slice(3)):LOAD.gltf(u)).then(g=>{GL[k]=g}).catch(e=>console.warn('asset',k,e)));
  await Promise.all([hd[0](),...ess]);
  assetsReady=true;onAssets();
  loadPBR();for(let i=1;i<5;i++)hd[i]();
- ASSETS_LATER.forEach(([k,u])=>LOAD.gltf(u).then(g=>{GL[k]=g;onLateAsset(k)}).catch(()=>{}));
+ ASSETS_LATER.forEach(([k,u])=>(u.startsWith('ph:')?LOAD.ph(u.slice(3)):LOAD.gltf(u)).then(g=>{GL[k]=g;onLateAsset(k)}).catch(()=>{}));
 };
