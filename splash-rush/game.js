@@ -760,8 +760,8 @@ const update=dt=>{
  /* camera */
  shake*=Math.pow(.02,dt);const sk=shake*.4;let cp,lk;
  if(camMode==='play'){cp=tmpV.set(pl.x*.6,5+pl.y*.6,11.5+(PWR.turbo>0?1.4:0)-spdF*.8);lk=tmpL.set(pl.x*.75,1.2+pl.y*.6,-16)}
- else if(camMode==='garage'){const a=T*.22+gDrag;cp=tmpV.set(Math.sin(a)*7.6,2.3,Math.cos(a)*7.6);lk=tmpL.set(0,.9,0)}
- else{const a=T*.1;cp=tmpV.set(Math.sin(a)*10,3.2,Math.cos(a)*7+3);lk=tmpL.set(0,1.1,-1)}
+ else if(camMode==='garage'){const a=T*.22+gDrag;cp=tmpV.set(Math.sin(a)*8.2,3.4,Math.cos(a)*8.2);lk=tmpL.set(0,-1.9,0)}
+ else{const a=T*.1;cp=tmpV.set(Math.sin(a)*9,3.6,Math.cos(a)*7+4);lk=tmpL.set(0,-1.2,-1)}
  const kf=1-Math.exp(-dt*(camMode==='play'?7:2.5));camPos.lerp(cp,kf);camLook.lerp(lk,kf);
  camera.position.set(camPos.x+(Math.random()-.5)*sk,camPos.y+(Math.random()-.5)*sk,camPos.z);camera.lookAt(camLook);if(camMode==='play')camera.rotateZ(-pl.vx*.008);
  const fovT=camMode==='play'?60+spdF*10+(PWR.turbo>0?12:0):camMode==='garage'?46:55;fovNow+=(fovT-fovNow)*Math.min(1,dt*3);if(Math.abs(camera.fov-fovNow)>.05){camera.fov=fovNow;camera.updateProjectionMatrix();PT.mat.uniforms.uScale.value=cv.clientHeight*renderer.getPixelRatio()/(2*Math.tan(fovNow*Math.PI/360))}
