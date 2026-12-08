@@ -57,7 +57,7 @@ const outboard=(col,txt)=>{const g=new THREE.Group(),m=MS(col,.22,.15,{envMapInt
 const flagpole=()=>{const g=new THREE.Group();g.add(M(new THREE.CylinderGeometry(.01,.012,.6,6),MT.chrome,0,.3,0));const ft=ctex(96,64,(c)=>{c.fillStyle='#fff';c.fillRect(0,0,96,64);c.fillStyle='#d8312b';c.fillRect(0,0,96,21);c.fillRect(0,43,96,21)});
  const pg=new THREE.PlaneGeometry(.36,.22,8,1).translate(.18,0,0);const f=M(pg,MS('#ffffff',.7,0,{side:THREE.DoubleSide,map:ft}),0,.48,0);f.rotation.y=Math.PI/2;g.add(f);g.userData.f=f;return g};
 const navLights=(g,x,y,z)=>{g.add(M(new THREE.SphereGeometry(.04,8,6),MT.redL,-x,y,z));g.add(M(new THREE.SphereGeometry(.04,8,6),MT.greenL,x,y,z));const s=new THREE.Sprite(new THREE.SpriteMaterial({map:radialTex,color:0xffffff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));s.position.set(0,y+1,z+1.5);s.scale.set(.001,.001,1);g.add(s);g.userData.glow=s};
-const captain=(o,pose,x,y,z)=>{const h=HUMAN({...o,...pilotLook()});h.setPose(POSES[pose]);h.root.position.set(x,y,z);return h};
+const captain=(o,pose,x,y,z)=>{const h=HUMAN({...o,cap:null,glasses:false,...pilotLook()});dressPilot(h,S.pilot);h.setPose(POSES[pose]);h.root.position.set(x,y,z);return h};
 const BOATS=[
  {n:'Lagune',s:'Runabout vintage en acajou',price:0,mult:1,st:[2,4,3],paints:[['Acajou','#8a3c18'],['Teck doré','#b06a2c'],['Ivoire','#efe6d2'],['Bleu Riviera','#2a5a9a'],['Vert anglais','#2a6a4a'],['Noir laqué','#24262c']]},
  {n:'Zodiac',s:'Semi-rigide de plongée',price:1500,mult:1.2,st:[3,2,2],paints:[['Gris ardoise','#454a52'],['Orange sauvetage','#ff6a1a'],['Rouge','#c8102e'],['Jaune','#ffc72c'],['Noir','#1c1e22'],['Sable','#d9c49a']]},
