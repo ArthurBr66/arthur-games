@@ -139,8 +139,8 @@ const buildBoat=(t,pi,noCrew)=>{const key=t+'-'+pi+(noCrew?'n':'-p'+S.pilot);if(
   const h0=H[0];
   if(t!==0){const nm=textTex(BOATS[t].n.toUpperCase(),LV.a==='#ffffff'?'#ffffff':LV.a,null,LV.font,512,128);decal(g,nm,Math.min(1.4,h0.hw*1.35),.32,0,h0.g*.62,h0.z+.013,0)}
   decal(g,textTex(LV.port,'#ffffff',null,'800 54px Arial',512,80),Math.min(.9,h0.hw*.9),.13,0,h0.g*.36,h0.z+.013,0);
-  if(t===0||t===4||t===5){const sp=M(new THREE.BoxGeometry(h0.hw*1.75,.06,.5),MT.teak,0,.24,h0.z+.26);g.add(sp);
-   [-1,1].forEach(s=>{const lad=new THREE.Group();lad.position.set(s*h0.hw*.55,.24,h0.z+.5);for(let k=0;k<3;k++)lad.add(M(new THREE.CylinderGeometry(.012,.012,.22,6).rotateZ(Math.PI/2),MT.chrome,0,-.08-k*.12,0));[-1,1].forEach(q=>lad.add(M(new THREE.CylinderGeometry(.012,.012,.42,6),MT.chrome,q*.11,-.16,0)));if(s>0)g.add(lad)});
+  if(t===0||t===4||t===5){const sp=M(new THREE.BoxGeometry(h0.hw*1.6,.05,.34),MT.teak,0,.1,h0.z+.18);g.add(sp);
+   [-1,1].forEach(s=>{const lad=new THREE.Group();lad.position.set(s*h0.hw*.55,.1,h0.z+.33);for(let k=0;k<2;k++)lad.add(M(new THREE.CylinderGeometry(.01,.01,.16,6).rotateZ(Math.PI/2),MT.chrome,0,-.06-k*.1,0));[-1,1].forEach(q=>lad.add(M(new THREE.CylinderGeometry(.01,.01,.26,6),MT.chrome,q*.08,-.1,0)));if(s>0)g.add(lad)});
    const pts=[];for(let i=0;i<=8;i++){const a=i/8;pts.push(V3(lerp(-h0.hw*.85,h0.hw*.85,a),h0.g+.32,h0.z-.05+Math.sin(a*Math.PI)*.06))}g.add(railTube(pts,.018,MT.chrome));[-.85,0,.85].forEach(f=>g.add(M(new THREE.CylinderGeometry(.012,.012,.32,6),MT.chrome,f*h0.hw,h0.g+.16,h0.z-.05)))}
   g.add(M(new THREE.SphereGeometry(.045,8,6),MT.warmL,0,h0.g+.08,h0.z+.02))}
  if(t===2){const sp=textTex('MARLIN · RACING','#111317','#ffc400','900 50px Arial',512,72);[-1,1].forEach(s=>{const hh=hAt(H,-1.4);decal(g,sp,1.2,.17,s*(hh.hw+.012),.42,-1.4,s*Math.PI/2)})}
