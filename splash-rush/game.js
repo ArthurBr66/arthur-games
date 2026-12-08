@@ -497,12 +497,14 @@ const DIM={rock:[1.15,1.15,2.6],navbuoy:[.85,.9,2.8],yacht:[1.25,3.8,3],sail:[.9
 const FAR=['cliff','lighthouse','island','bung','wreck','temple','galleon','mount'];
 /* ---------- draw-call reduction: merge static meshes of an object by material ---------- */
 const BAKE=new Set(['coral','island','cliff','bung','yacht','oncoming','sail','farsail','container','barge','bargeOn','bridge','buoys','debris','jetski','navbuoy','wreck','temple','galleon','mount','lbuoy','balloon','chest']);
-const bake=root=>{const keep=new Set();Object.values(root.userData||{}).forEach(v=>{if(v&&v.isObject3D)v.traverse(o=>keep.add(o))});
+const VCM={};const bake=root=>{const keep=new Set();Object.values(root.userData||{}).forEach(v=>{if(v&&v.isObject3D)v.traverse(o=>keep.add(o))});
  root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),groups=new Map(),dead=[];
  root.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||o.isInstancedMesh||keep.has(o)||o.morphTargetInfluences)return;const mats=Array.isArray(o.material)?null:o.material;if(!mats)return;
   let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();for(const k of Object.keys(g.attributes))if(!['position','normal','uv'].includes(k))g.deleteAttribute(k);
   if(!g.attributes.normal)g.computeVertexNormals();if(!g.attributes.uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count*2),2));g.morphAttributes={};g.clearGroups();
-  g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));const k=mats.uuid;if(!groups.has(k))groups.set(k,{m:mats,list:[],cast:false,recv:false});const G=groups.get(k);G.list.push(g);G.cast=G.cast||o.castShadow;G.recv=G.recv||o.receiveShadow;dead.push(o)});
+  g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));const plain=mats.isMeshStandardMaterial&&!mats.isMeshPhysicalMaterial&&!mats.map&&!mats.normalMap&&!mats.transparent&&!mats.vertexColors&&mats.metalness<.5&&(!mats.emissive||mats.emissive.getHex()===0||mats.emissiveIntensity===0);
+  if(plain){const n=g.attributes.position.count,ca=new Float32Array(n*3),c=mats.color;for(let i=0;i<n;i++){ca[i*3]=c.r;ca[i*3+1]=c.g;ca[i*3+2]=c.b}g.setAttribute('color',new THREE.BufferAttribute(ca,3))}
+  const k=plain?'vc'+mats.side:mats.uuid;if(!groups.has(k))groups.set(k,{m:plain?(VCM[mats.side]||(VCM[mats.side]=MS('#ffffff',.6,.05,{vertexColors:true,side:mats.side}))):mats,list:[],cast:false,recv:false});const G=groups.get(k);G.list.push(g);G.cast=G.cast||o.castShadow;G.recv=G.recv||o.receiveShadow;dead.push(o)});
  if(dead.length<4)return;dead.forEach(o=>{o.parent&&o.parent.remove(o)});
  groups.forEach(G=>{const mg=ADD.BufferGeometryUtils.mergeGeometries(G.list,false);if(!mg)return;const m=new THREE.Mesh(mg,G.m);m.castShadow=G.cast;m.receiveShadow=G.recv;m.renderOrder=G.m.transparent?3:0;root.add(m)});
  const empty=[];root.traverse(o=>{if(o!==root&&o.type==='Group'&&o.children.length===0)empty.push(o)});empty.forEach(o=>o.parent&&o.parent.remove(o))};
