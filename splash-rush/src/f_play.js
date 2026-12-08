@@ -296,7 +296,7 @@ const update=dt=>{
  if(camMode==='play'){cp=tmpV.set(pl.x*.6,5+spdF*.8+pl.y*.6,11.5+(PWR.turbo>0?1.4:0)-spdF*.8);lk=tmpL.set(pl.x*.75,1.2+pl.y*.6,-16-spdF*9)}
  else if(camMode==='garage'){const a=T*.22+gDrag+.6;cp=tmpV.set(Math.sin(a)*11,3.2,Math.cos(a)*11);lk=tmpL.set(0,-2.4,0)}
  else{const a=T*.1;cp=tmpV.set(Math.sin(a)*9,3.6,Math.cos(a)*7+4);lk=tmpL.set(0,-1.2,-1)}
- if(camMode==='garage'&&gTab==='pilots'&&boatObj&&boatObj.userData.crew){const wp=boatObj.userData.crew.J.head.getWorldPosition(V3());const a=T*.25+gDrag+.5;cp=tmpV.set(wp.x+Math.sin(a)*2.4,wp.y+.55,wp.z+Math.cos(a)*2.4);lk=tmpL.set(wp.x,wp.y-1.05,wp.z)}
+ if(camMode==='garage'&&gTab==='pilots'&&boatObj&&boatObj.userData.crew){const wp=boatObj.userData.crew.J.head.getWorldPosition(V3());const a=T*.25+gDrag+.5;cp=tmpV.set(wp.x+Math.sin(a)*3,wp.y+.35,wp.z+Math.cos(a)*3);lk=tmpL.set(wp.x,wp.y-.78,wp.z)}
  const kf=1-Math.exp(-dt*(camMode==='play'?9:2.5));camPos.lerp(cp,kf);camLook.lerp(lk,kf);
  camera.position.set(camPos.x+(Math.random()-.5)*sk,camPos.y+(Math.random()-.5)*sk,camPos.z);camera.lookAt(camLook);if(camMode==='play')camera.rotateZ(-pl.vx*.008);
  const fovT=camMode==='play'?60+spdF*10+(PWR.turbo>0?12:0):camMode==='garage'?58:58;fovNow+=(fovT-fovNow)*Math.min(1,dt*3);if(Math.abs(camera.fov-fovNow)>.05){camera.fov=fovNow;camera.updateProjectionMatrix();PT.mat.uniforms.uScale.value=cv.clientHeight*renderer.getPixelRatio()/(2*Math.tan(fovNow*Math.PI/360))}

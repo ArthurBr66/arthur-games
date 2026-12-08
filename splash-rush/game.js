@@ -388,6 +388,12 @@ const pm=(c,r=.5,m=0)=>MS(c,r,m);
 const stripeTex=(a,b)=>ctex(64,64,(g,w,h)=>{for(let y=0;y<h;y+=16){g.fillStyle=a;g.fillRect(0,y,w,8);g.fillStyle=b;g.fillRect(0,y+8,w,8)}},{rep:1});
 /* each pilot gets a silhouette of their own */
 const dressPilot=(h,id)=>{const H=h.J.head,Sp=h.J.spine;const add=(p,m)=>{p.add(m);m.traverse(o=>{if(o.isMesh)o.castShadow=true});return m};
+ /* a friendly cartoon face for everyone */
+ if(id!==4){const wh=pm('#ffffff',.3),ir=pm(['#4a2e1a','#3a2210','#4a7ab0','#3a8a6a','#2a1a10','#2a1a10'][id]||'#3a2210',.2),br=pm(['#3a2a1a','#1e1510','#d8d8d8','#c9a24a','#111','#1a120c'][id]||'#222',.8);
+  [-1,1].forEach(s=>{if(id===5&&s<0)return;const e=M(new THREE.SphereGeometry(.021,10,8),wh,s*.036,.118,-.083);e.scale.set(1,1.15,.6);add(H,e);add(H,M(new THREE.SphereGeometry(.011,8,6),ir,s*.036,.116,-.097));add(H,M(new THREE.SphereGeometry(.005,6,4),pm('#000',.1),s*.036,.116,-.103));
+   const bw=M(new THREE.BoxGeometry(.034,.009,.01),br,s*.037,.147,-.09);bw.rotation.z=s*(id===2?-.25:.12);add(H,bw)});
+  const mo=M(new THREE.TorusGeometry(.024,.0055,6,14,Math.PI),pm('#8a3a2a',.6),0,.067,-.092);mo.rotation.set(0,0,Math.PI);add(H,mo);
+  [-1,1].forEach(s=>add(H,M(new THREE.SphereGeometry(.017,8,6),pm('#ff9a8a',.8,0),s*.06,.085,-.075)).material.transparent=false)}
  const torso=Sp.children.find(c=>c.isMesh&&c.geometry.type==='LatheGeometry');const tmap=(t,rep)=>{if(!torso)return;torso.material=torso.material.clone();torso.material.color.set('#ffffff');torso.material.map=t;if(rep)t.repeat.set(1,rep)};
  if(id===0){add(H,M(new THREE.SphereGeometry(.108,18,10,0,TAU,0,Math.PI*.5),pm('#d0101e',.6),0,.13,0));add(H,M(new THREE.CylinderGeometry(.1,.1,.012,16,1,false,0,Math.PI).rotateY(-Math.PI/2),pm('#d0101e',.6),0,.13,.07));
   [-1,1].forEach(s=>add(h.J['el'+s],M(new THREE.CylinderGeometry(.04,.04,.05,10),pm('#ffffff',.8),0,-.22,0)));add(H,M(new THREE.TorusGeometry(.06,.01,6,16,Math.PI).rotateZ(0),pm('#15171c',.4),0,.13,0)).rotation.y=Math.PI/2}
@@ -783,7 +789,7 @@ const update=dt=>{
  if(camMode==='play'){cp=tmpV.set(pl.x*.6,5+spdF*.8+pl.y*.6,11.5+(PWR.turbo>0?1.4:0)-spdF*.8);lk=tmpL.set(pl.x*.75,1.2+pl.y*.6,-16-spdF*9)}
  else if(camMode==='garage'){const a=T*.22+gDrag+.6;cp=tmpV.set(Math.sin(a)*11,3.2,Math.cos(a)*11);lk=tmpL.set(0,-2.4,0)}
  else{const a=T*.1;cp=tmpV.set(Math.sin(a)*9,3.6,Math.cos(a)*7+4);lk=tmpL.set(0,-1.2,-1)}
- if(camMode==='garage'&&gTab==='pilots'&&boatObj&&boatObj.userData.crew){const wp=boatObj.userData.crew.J.head.getWorldPosition(V3());const a=T*.25+gDrag+.5;cp=tmpV.set(wp.x+Math.sin(a)*2.4,wp.y+.55,wp.z+Math.cos(a)*2.4);lk=tmpL.set(wp.x,wp.y-1.05,wp.z)}
+ if(camMode==='garage'&&gTab==='pilots'&&boatObj&&boatObj.userData.crew){const wp=boatObj.userData.crew.J.head.getWorldPosition(V3());const a=T*.25+gDrag+.5;cp=tmpV.set(wp.x+Math.sin(a)*3,wp.y+.35,wp.z+Math.cos(a)*3);lk=tmpL.set(wp.x,wp.y-.78,wp.z)}
  const kf=1-Math.exp(-dt*(camMode==='play'?9:2.5));camPos.lerp(cp,kf);camLook.lerp(lk,kf);
  camera.position.set(camPos.x+(Math.random()-.5)*sk,camPos.y+(Math.random()-.5)*sk,camPos.z);camera.lookAt(camLook);if(camMode==='play')camera.rotateZ(-pl.vx*.008);
  const fovT=camMode==='play'?60+spdF*10+(PWR.turbo>0?12:0):camMode==='garage'?58:58;fovNow+=(fovT-fovNow)*Math.min(1,dt*3);if(Math.abs(camera.fov-fovNow)>.05){camera.fov=fovNow;camera.updateProjectionMatrix();PT.mat.uniforms.uScale.value=cv.clientHeight*renderer.getPixelRatio()/(2*Math.tan(fovNow*Math.PI/360))}
