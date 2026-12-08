@@ -47,11 +47,11 @@ const setupPost=()=>{if(composer){composer.dispose&&composer.dispose();composer=
 
 /* ---------- biomes ---------- */
 const BIO=[
- {n:'Lagon turquoise',s:'Eaux cristallines et récifs de corail',hdri:'kloofendal_48d_partly_cloudy_puresky',az:-1.0,gain:.95,shal:'#4fe8da',deep:'#0a86b4',clar:.34,floor:'#f1e1b6',caus:1,fogN:150,fogF:460,hemiI:.55,sunI:2.6,amp:.5,foam:.4,bio:0,floorL:1,sunUp:1,night:0},
- {n:'Riviera',s:'Falaises, villas et dauphins',hdri:'qwantani_puresky',az:-2.1,gain:.9,shal:'#22a8de',deep:'#042f74',clar:.62,floor:'#cdb98f',caus:.55,fogN:140,fogF:440,hemiI:.5,sunI:2.5,amp:.8,foam:.6,bio:0,floorL:.8,sunUp:1,night:0},
- {n:'Coucher de soleil',s:'Les baleines dansent au loin',hdri:'belfast_sunset_puresky',az:-1.57,gain:1,shal:'#c9806a',deep:'#262559',clar:.78,floor:'#8a6a6a',caus:.25,fogN:110,fogF:400,hemiI:.45,sunI:2.3,amp:.7,foam:.5,bio:0,floorL:.55,sunUp:1,night:.15},
- {n:'Récif des épaves',s:'Épaves et trésors engloutis',hdri:'kloppenheim_02_puresky',az:-.6,gain:.95,shal:'#36d6ae',deep:'#085868',clar:.44,floor:'#c9bf98',caus:.85,fogN:130,fogF:430,hemiI:.55,sunI:2.4,amp:.65,foam:.5,bio:0,floorL:.9,sunUp:1,night:0},
- {n:'Nuit bioluminescente',s:'Le plancton s’illumine sous la coque',hdri:'satara_night_no_lamps',az:-1.9,gain:1.6,shal:'#123c6a',deep:'#010818',clar:.8,floor:'#2c3a4c',caus:.12,fogN:80,fogF:320,hemiI:.35,sunI:.55,amp:.55,foam:.35,bio:1,floorL:.3,sunUp:.35,night:1}
+ {n:'Lagon turquoise',s:'Eaux cristallines et récifs de corail',hdri:'kloofendal_43d_clear_puresky',az:-1.0,gain:.95,shal:'#4fe8da',deep:'#0a86b4',clar:.34,floor:'#f1e1b6',caus:1,fogN:150,fogF:460,hemiI:.55,sunI:2.6,amp:.5,foam:.4,bio:0,floorL:1,sunUp:1,night:0},
+ {n:'Riviera',s:'Falaises, villas et dauphins',hdri:'kloofendal_38d_partly_cloudy_puresky',az:-2.1,gain:.9,shal:'#22a8de',deep:'#042f74',clar:.62,floor:'#cdb98f',caus:.55,fogN:140,fogF:440,hemiI:.5,sunI:2.5,amp:.8,foam:.6,bio:0,floorL:.8,sunUp:1,night:0},
+ {n:'Coucher de soleil',s:'Les baleines dansent au loin',hdri:'qwantani_sunset_puresky',az:-1.57,gain:1,shal:'#c9806a',deep:'#262559',clar:.78,floor:'#8a6a6a',caus:.25,fogN:110,fogF:400,hemiI:.45,sunI:2.3,amp:.7,foam:.5,bio:0,floorL:.55,sunUp:1,night:.15},
+ {n:'Récif des épaves',s:'Épaves et trésors engloutis',hdri:'qwantani_mid_morning_puresky',az:-.6,gain:.95,shal:'#36d6ae',deep:'#085868',clar:.44,floor:'#c9bf98',caus:.85,fogN:130,fogF:430,hemiI:.55,sunI:2.4,amp:.65,foam:.5,bio:0,floorL:.9,sunUp:1,night:0},
+ {n:'Nuit bioluminescente',s:'Le plancton s’illumine sous la coque',hdri:'qwantani_night_puresky',az:-1.9,gain:1.6,shal:'#123c6a',deep:'#010818',clar:.8,floor:'#2c3a4c',caus:.12,fogN:80,fogF:320,hemiI:.35,sunI:.55,amp:.55,foam:.35,bio:1,floorL:.3,sunUp:.35,night:1}
 ];
 const BL=900;
 const ENV=BIO.map(()=>({tex:null,pm:null,rot:0,sun:new THREE.Vector3(.3,.6,-.7).normalize(),sunC:new THREE.Color(1,.95,.85),hor:new THREE.Color(.75,.85,.95),top:new THREE.Color(.25,.5,.9),ready:false}));
@@ -831,7 +831,7 @@ const loop=t=>{const dt=last?Math.min(.05,(t-last)/1000):.016;last=t;try{update(
 const boot2=()=>{if(booted)return;booted=true;chaser=buildChaser();chaser.visible=false;scene.add(chaser);
  blendBio(0,1,0);bioIdx=0;st='menu';prewarm();setBoat(S.boat,S.paint[S.boat]||0);renderHome();
  $('loading').classList.add('off');if(!checkDaily())show('home')};
-window.__sr={step:(n,dt)=>{dt=dt||1/60;for(let i=0;i<n;i++){T+=0;update(dt)}try{oc.reflect([PT.pts,wakeMesh,shieldM])}catch(e){}if(composer)composer.render(dt);else renderer.render(scene,camera);return {st,D:Math.round(D),score:Math.round(score),y:pl.y.toFixed(2),crash:pl.crash,why:pl.why}},get st(){return st},start:()=>startRun(),steer,jump,duck,get D(){return D},get score(){return score},ents:()=>ENT.length,setD:v=>{D=v},pow:k=>{PWR[k]=dur(k);if(k==='fly')skyCoins()},S,chase,pl,cam:camera,scene,spawn,laneX};
+window.__sr={step:(n,dt)=>{dt=dt||1/60;if(st==='pause')resume();for(let i=0;i<n;i++){T+=0;update(dt)}try{oc.reflect([PT.pts,wakeMesh,shieldM])}catch(e){}if(composer)composer.render(dt);else renderer.render(scene,camera);return {st,D:Math.round(D),score:Math.round(score),y:pl.y.toFixed(2),crash:pl.crash,why:pl.why}},get st(){return st},start:()=>startRun(),steer,jump,duck,get D(){return D},get score(){return score},ents:()=>ENT.length,setD:v=>{D=v},pow:k=>{PWR[k]=dur(k);if(k==='fly')skyCoins()},S,chase,pl,cam:camera,scene,spawn,laneX};
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>({S}));
 LOAD.onProgress((d,t)=>{const el=$('ldT');if(el&&!booted)el.textContent='Chargement de l’océan… '+(t?Math.round(d/t*100):0)+' %'});
 setupPost();resize();requestAnimationFrame(loop);
