@@ -1,11 +1,11 @@
 /* ===================== SPLASH RUSH v3 — real assets, new obstacles, chase ===================== */
 const PILOTS=[
- {n:'Léo',t:'Casquette à l’envers et lunettes',s:'Le gamin du port, casquette à l’envers',price:0,o:{shirt:'#f4f4f2',hair:'#3a2a1a',skin:'#d9a07a',glasses:true}},
- {n:'Inès',t:'Queue de cheval et bandeau',s:'Championne de jet-ski',price:900,o:{shirt:'#ff4d6d',hair:'#1e1510',skin:'#c98e66',glasses:true}},
- {n:'Marius',t:'Pipe, barbe et marinière',s:'Vieux loup de mer',price:2200,o:{shirt:'#1d3fa6',hair:'#d8d8d8',skin:'#e0b090'}},
- {n:'Nina',t:'Fleur et collier hawaïen',s:'Surfeuse de Biarritz',price:4500,o:{shirt:'#ffc400',hair:'#d8b060',skin:'#e8c0a0',glasses:true}},
- {n:'Kofi',t:'Casque et combinaison de course',s:'Pilote offshore',price:9000,o:{shirt:'#121418',hair:'#111111',skin:'#7a4a2a'}},
- {n:'Capitaine Or',t:'Tricorne et chaîne en or',s:'Légende des mers',price:20000,o:{shirt:'#8a1020',hair:'#2a1a10',skin:'#c98e66'}}];
+ {n:'Léo',c:'#d0101e',t:'Casquette à l’envers et lunettes',s:'Le gamin du port, casquette à l’envers',price:0,o:{shirt:'#f4f4f2',hair:'#3a2a1a',skin:'#d9a07a',glasses:true}},
+ {n:'Inès',c:'#ff4d6d',t:'Queue de cheval et bandeau',s:'Championne de jet-ski',price:900,o:{shirt:'#ff4d6d',hair:'#1e1510',skin:'#c98e66',glasses:true}},
+ {n:'Marius',c:'#1d3fa6',t:'Pipe, barbe et marinière',s:'Vieux loup de mer',price:2200,o:{shirt:'#1d3fa6',hair:'#d8d8d8',skin:'#e0b090'}},
+ {n:'Nina',c:'#f0a500',t:'Fleur et collier hawaïen',s:'Surfeuse de Biarritz',price:4500,o:{shirt:'#ffc400',hair:'#d8b060',skin:'#e8c0a0',glasses:true}},
+ {n:'Kofi',c:'#2a2e38',t:'Casque et combinaison de course',s:'Pilote offshore',price:9000,o:{shirt:'#121418',hair:'#111111',skin:'#7a4a2a'}},
+ {n:'Capitaine Or',c:'#c99a1c',t:'Tricorne et chaîne en or',s:'Légende des mers',price:20000,o:{shirt:'#8a1020',hair:'#2a1a10',skin:'#c98e66'}}];
 const pilotLook=()=>{const p=PILOTS[S.pilot]||PILOTS[0];return p.o};
 const pm=(c,r=.5,m=0)=>MS(c,r,m);
 const stripeTex=(a,b)=>ctex(64,64,(g,w,h)=>{for(let y=0;y<h;y+=16){g.fillStyle=a;g.fillRect(0,y,w,8);g.fillStyle=b;g.fillRect(0,y+8,w,8)}},{rep:1});

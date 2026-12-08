@@ -2,8 +2,19 @@
 const KIND={rock:'obs',navbuoy:'obs',yacht:'obs',sail:'obs',container:'obs',buoys:'low',debris:'low',oncoming:'obs',jetski:'obs',ramp:'ramp',coin:'coin',pow:'pow',chest:'chest',key:'key',barge:'barge',bargeOn:'barge',bridge:'bridge',net:'net'};
 const DIM={rock:[1.15,1.15,2.6],navbuoy:[.85,.9,2.8],yacht:[1.25,3.8,3],sail:[.95,2.2,5.4],container:[1.2,3,1.8],buoys:[1.55,.35,.55],debris:[1.45,.6,.55],oncoming:[.95,3.2,1.8],jetski:[.55,1.1,1.4],ramp:[1.3,2.3,1.25]};
 const FAR=['cliff','lighthouse','island','bung','wreck','temple','galleon','mount'];
+/* ---------- draw-call reduction: merge static meshes of an object by material ---------- */
+const BAKE=new Set(['island','cliff','bung','yacht','oncoming','sail','farsail','container','barge','bargeOn','bridge','buoys','debris','jetski','navbuoy','wreck','temple','galleon','mount','lbuoy','balloon','chest']);
+const bake=root=>{const keep=new Set();Object.values(root.userData||{}).forEach(v=>{if(v&&v.isObject3D)v.traverse(o=>keep.add(o))});
+ root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),groups=new Map(),dead=[];
+ root.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||o.isInstancedMesh||keep.has(o)||o.morphTargetInfluences)return;const mats=Array.isArray(o.material)?null:o.material;if(!mats)return;
+  let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();for(const k of Object.keys(g.attributes))if(!['position','normal','uv'].includes(k))g.deleteAttribute(k);
+  if(!g.attributes.normal)g.computeVertexNormals();if(!g.attributes.uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count*2),2));g.morphAttributes={};g.clearGroups();
+  g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));const k=mats.uuid;if(!groups.has(k))groups.set(k,{m:mats,list:[],cast:false,recv:false});const G=groups.get(k);G.list.push(g);G.cast=G.cast||o.castShadow;G.recv=G.recv||o.receiveShadow;dead.push(o)});
+ if(dead.length<4)return;dead.forEach(o=>{o.parent&&o.parent.remove(o)});
+ groups.forEach(G=>{const mg=ADD.BufferGeometryUtils.mergeGeometries(G.list,false);if(!mg)return;const m=new THREE.Mesh(mg,G.m);m.castShadow=G.cast;m.receiveShadow=G.recv;m.renderOrder=G.m.transparent?3:0;root.add(m)});
+ const empty=[];root.traverse(o=>{if(o!==root&&o.type==='Group'&&o.children.length===0)empty.push(o)});empty.forEach(o=>o.parent&&o.parent.remove(o))};
 const ENT=[],POOL={};
-const spawn=(type,x,y,z,o)=>{const pl0=POOL[type]||(POOL[type]=[]);let e=pl0.pop();if(!e){e={type,obj:B[type]()};if(!KIND[type])e.obj.traverse(o=>{if(o.isMesh)o.castShadow=false});scene.add(e.obj)}
+const spawn=(type,x,y,z,o)=>{const pl0=POOL[type]||(POOL[type]=[]);let e=pl0.pop();if(!e){e={type,obj:B[type]()};if(BAKE.has(type)){try{bake(e.obj)}catch(err){console.warn('bake',type,err)}}if(!KIND[type])e.obj.traverse(o=>{if(o.isMesh)o.castShadow=false});scene.add(e.obj)}
  Object.assign(e,{x,y,z,vx:0,vz:0,t:0,dead:false,hit:false,passed:false,mag:false,kind:KIND[type]||'deco',w:0,d:0,h:0,far:FAR.includes(type)?80:28,o:o||{},entered:false});
  const dm=DIM[type];if(dm){e.w=dm[0];e.d=dm[1];e.h=dm[2]}e.obj.visible=true;e.obj.position.set(x,y,z);e.obj.rotation.set(0,0,0);e.obj.scale.set(1,1,1);if(INIT[type])INIT[type](e);ENT.push(e);return e};
 const INIT={

@@ -377,12 +377,12 @@ B.star=()=>{const g=new THREE.Group();g.add(M(new THREE.PlaneGeometry(14,.12),ne
 
 /* ===================== SPLASH RUSH v3 — real assets, new obstacles, chase ===================== */
 const PILOTS=[
- {n:'Léo',t:'Casquette à l’envers et lunettes',s:'Le gamin du port, casquette à l’envers',price:0,o:{shirt:'#f4f4f2',hair:'#3a2a1a',skin:'#d9a07a',glasses:true}},
- {n:'Inès',t:'Queue de cheval et bandeau',s:'Championne de jet-ski',price:900,o:{shirt:'#ff4d6d',hair:'#1e1510',skin:'#c98e66',glasses:true}},
- {n:'Marius',t:'Pipe, barbe et marinière',s:'Vieux loup de mer',price:2200,o:{shirt:'#1d3fa6',hair:'#d8d8d8',skin:'#e0b090'}},
- {n:'Nina',t:'Fleur et collier hawaïen',s:'Surfeuse de Biarritz',price:4500,o:{shirt:'#ffc400',hair:'#d8b060',skin:'#e8c0a0',glasses:true}},
- {n:'Kofi',t:'Casque et combinaison de course',s:'Pilote offshore',price:9000,o:{shirt:'#121418',hair:'#111111',skin:'#7a4a2a'}},
- {n:'Capitaine Or',t:'Tricorne et chaîne en or',s:'Légende des mers',price:20000,o:{shirt:'#8a1020',hair:'#2a1a10',skin:'#c98e66'}}];
+ {n:'Léo',c:'#d0101e',t:'Casquette à l’envers et lunettes',s:'Le gamin du port, casquette à l’envers',price:0,o:{shirt:'#f4f4f2',hair:'#3a2a1a',skin:'#d9a07a',glasses:true}},
+ {n:'Inès',c:'#ff4d6d',t:'Queue de cheval et bandeau',s:'Championne de jet-ski',price:900,o:{shirt:'#ff4d6d',hair:'#1e1510',skin:'#c98e66',glasses:true}},
+ {n:'Marius',c:'#1d3fa6',t:'Pipe, barbe et marinière',s:'Vieux loup de mer',price:2200,o:{shirt:'#1d3fa6',hair:'#d8d8d8',skin:'#e0b090'}},
+ {n:'Nina',c:'#f0a500',t:'Fleur et collier hawaïen',s:'Surfeuse de Biarritz',price:4500,o:{shirt:'#ffc400',hair:'#d8b060',skin:'#e8c0a0',glasses:true}},
+ {n:'Kofi',c:'#2a2e38',t:'Casque et combinaison de course',s:'Pilote offshore',price:9000,o:{shirt:'#121418',hair:'#111111',skin:'#7a4a2a'}},
+ {n:'Capitaine Or',c:'#c99a1c',t:'Tricorne et chaîne en or',s:'Légende des mers',price:20000,o:{shirt:'#8a1020',hair:'#2a1a10',skin:'#c98e66'}}];
 const pilotLook=()=>{const p=PILOTS[S.pilot]||PILOTS[0];return p.o};
 const pm=(c,r=.5,m=0)=>MS(c,r,m);
 const stripeTex=(a,b)=>ctex(64,64,(g,w,h)=>{for(let y=0;y<h;y+=16){g.fillStyle=a;g.fillRect(0,y,w,8);g.fillStyle=b;g.fillRect(0,y+8,w,8)}},{rep:1});
@@ -495,8 +495,19 @@ B.mount=()=>{const g=new THREE.Group();if(GL.mount){const s=prepModel(GL.mount.s
 const KIND={rock:'obs',navbuoy:'obs',yacht:'obs',sail:'obs',container:'obs',buoys:'low',debris:'low',oncoming:'obs',jetski:'obs',ramp:'ramp',coin:'coin',pow:'pow',chest:'chest',key:'key',barge:'barge',bargeOn:'barge',bridge:'bridge',net:'net'};
 const DIM={rock:[1.15,1.15,2.6],navbuoy:[.85,.9,2.8],yacht:[1.25,3.8,3],sail:[.95,2.2,5.4],container:[1.2,3,1.8],buoys:[1.55,.35,.55],debris:[1.45,.6,.55],oncoming:[.95,3.2,1.8],jetski:[.55,1.1,1.4],ramp:[1.3,2.3,1.25]};
 const FAR=['cliff','lighthouse','island','bung','wreck','temple','galleon','mount'];
+/* ---------- draw-call reduction: merge static meshes of an object by material ---------- */
+const BAKE=new Set(['island','cliff','bung','yacht','oncoming','sail','farsail','container','barge','bargeOn','bridge','buoys','debris','jetski','navbuoy','wreck','temple','galleon','mount','lbuoy','balloon','chest']);
+const bake=root=>{const keep=new Set();Object.values(root.userData||{}).forEach(v=>{if(v&&v.isObject3D)v.traverse(o=>keep.add(o))});
+ root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),groups=new Map(),dead=[];
+ root.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||o.isInstancedMesh||keep.has(o)||o.morphTargetInfluences)return;const mats=Array.isArray(o.material)?null:o.material;if(!mats)return;
+  let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();for(const k of Object.keys(g.attributes))if(!['position','normal','uv'].includes(k))g.deleteAttribute(k);
+  if(!g.attributes.normal)g.computeVertexNormals();if(!g.attributes.uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count*2),2));g.morphAttributes={};g.clearGroups();
+  g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));const k=mats.uuid;if(!groups.has(k))groups.set(k,{m:mats,list:[],cast:false,recv:false});const G=groups.get(k);G.list.push(g);G.cast=G.cast||o.castShadow;G.recv=G.recv||o.receiveShadow;dead.push(o)});
+ if(dead.length<4)return;dead.forEach(o=>{o.parent&&o.parent.remove(o)});
+ groups.forEach(G=>{const mg=ADD.BufferGeometryUtils.mergeGeometries(G.list,false);if(!mg)return;const m=new THREE.Mesh(mg,G.m);m.castShadow=G.cast;m.receiveShadow=G.recv;m.renderOrder=G.m.transparent?3:0;root.add(m)});
+ const empty=[];root.traverse(o=>{if(o!==root&&o.type==='Group'&&o.children.length===0)empty.push(o)});empty.forEach(o=>o.parent&&o.parent.remove(o))};
 const ENT=[],POOL={};
-const spawn=(type,x,y,z,o)=>{const pl0=POOL[type]||(POOL[type]=[]);let e=pl0.pop();if(!e){e={type,obj:B[type]()};if(!KIND[type])e.obj.traverse(o=>{if(o.isMesh)o.castShadow=false});scene.add(e.obj)}
+const spawn=(type,x,y,z,o)=>{const pl0=POOL[type]||(POOL[type]=[]);let e=pl0.pop();if(!e){e={type,obj:B[type]()};if(BAKE.has(type)){try{bake(e.obj)}catch(err){console.warn('bake',type,err)}}if(!KIND[type])e.obj.traverse(o=>{if(o.isMesh)o.castShadow=false});scene.add(e.obj)}
  Object.assign(e,{x,y,z,vx:0,vz:0,t:0,dead:false,hit:false,passed:false,mag:false,kind:KIND[type]||'deco',w:0,d:0,h:0,far:FAR.includes(type)?80:28,o:o||{},entered:false});
  const dm=DIM[type];if(dm){e.w=dm[0];e.d=dm[1];e.h=dm[2]}e.obj.visible=true;e.obj.position.set(x,y,z);e.obj.rotation.set(0,0,0);e.obj.scale.set(1,1,1);if(INIT[type])INIT[type](e);ENT.push(e);return e};
 const INIT={
@@ -807,7 +818,7 @@ const renderPows=()=>{const act=PK.filter(k=>PWR[k]>0),key=act.join(',');const b
 const UPC=[300,800,2000,5000,12000];let gDrag=0;
 const fmt=n=>Number(n).toLocaleString('fr-FR');
 let misOpen=false;
-const renderHome=()=>{$('mBest').textContent=fmt(S.best);$('mCoins').textContent=fmt(S.coins);$('mKeys').textContent=S.keys;$('mMul').textContent='x'+(S.mlevel+1);const P0=PILOTS[S.pilot]||PILOTS[0];$('mWho').textContent=S.name||P0.n;$('mAv').textContent=P0.n[0];$('mAv').style.background=P0.o.shirt;const dn=S.mset.filter(m=>m.done).length;$('mCount').textContent=dn+'/3';$('mBar').style.width=(S.mset.reduce((a,m)=>a+Math.min(1,m.p/m.n),0)/3*100)+'%';$('mPanel').classList.toggle('closed',!misOpen);
+const renderHome=()=>{$('mBest').textContent=fmt(S.best);$('mCoins').textContent=fmt(S.coins);$('mKeys').textContent=S.keys;$('mMul').textContent='x'+(S.mlevel+1);const P0=PILOTS[S.pilot]||PILOTS[0];$('mWho').textContent=S.name||P0.n;$('mAv').textContent=P0.n[0];$('mAv').style.background=P0.c;const dn=S.mset.filter(m=>m.done).length;$('mCount').textContent=dn+'/3';$('mBar').style.width=(S.mset.reduce((a,m)=>a+Math.min(1,m.p/m.n),0)/3*100)+'%';$('mPanel').classList.toggle('closed',!misOpen);
  $('gDot').hidden=!(BOATS.some((b,i)=>!S.own.includes(i)&&S.coins>=b.price)||PILOTS.some((p,i)=>!S.pilots.includes(i)&&S.coins>=p.price));$('uDot').hidden=!PK.some(k=>S.up[k]<5&&S.coins>=UPC[S.up[k]]);
  $('mList').innerHTML=S.mset.map(m=>`<div class="mi${m.done?' done':''}"><i></i><span>${mText(m)}</span><b>${m.done?'✓':fmt(Math.min(m.p,m.n))+'/'+fmt(m.n)}</b></div>`).join('');
  $('chalB').hidden=!CHAL;if(CHAL)$('chalB').textContent=(CHAL.n||'Un ami')+' te défie : '+fmt(CHAL.p)+' pts sur ce parcours';
