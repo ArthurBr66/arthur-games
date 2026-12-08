@@ -194,6 +194,22 @@ button{font-family:inherit;cursor:pointer;color:inherit;-webkit-tap-highlight-co
 .cbox::after{content:"";position:absolute;inset:-30px;background:radial-gradient(circle,rgba(255,215,80,.9),transparent 60%);opacity:0;transition:opacity .4s .4s}.cbox.open::after{opacity:1}
 @keyframes shk{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
 .inp{width:100%;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:#fff;font:800 15px Nunito,sans-serif;padding:11px 12px;box-sizing:border-box}
+
+.topbar{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:2}
+.who{display:flex;align-items:center;gap:8px;border-radius:999px;padding:5px 12px 5px 5px;border:1px solid var(--line);color:#fff;text-align:left}
+.who .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:400 18px/1 'Lilita One',sans-serif;font-style:normal;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 0 0 2px #fff}
+.who b{display:block;font:400 17px/1 'Lilita One',sans-serif}.who em{font-style:normal;font-size:11.5px;color:var(--mut)}.who u{text-decoration:none;color:var(--sun);font-weight:900}
+.cur{display:flex;gap:6px}.cur .pill{padding:6px 11px 6px 7px}.cur .pill b{font:400 17px/1 'Lilita One',sans-serif}
+#home .logo{top:13%}#home .logo b{font-size:56px}#home .logo b+b{font-size:62px}
+.mhead{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;color:#fff;font:800 14px Nunito,sans-serif;padding:0}
+.mhead span{flex:none}.mhead b{font:400 15px/1 'Lilita One',sans-serif;color:var(--sun)}
+.mbar{flex:1;height:7px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden;display:block}.mbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--tq),#7ef3ff);border-radius:5px;transition:width .5s}
+.missions.closed #mList{display:none}.missions.closed #mChev{transform:rotate(180deg);transform-origin:center}
+.play.big{font-size:38px;padding:16px 18px 13px;animation:breathe 2.2s ease-in-out infinite}
+.play.big small{font-size:14px;opacity:.85}
+@keyframes breathe{50%{transform:scale(1.025)}}
+.play.big:active{animation:none}
+.tile .dot{top:5px}
 [hidden]{display:none!important}
 .chip.k{display:inline-flex;align-items:center;gap:4px}
 </style>
@@ -218,12 +234,15 @@ button{font-family:inherit;cursor:pointer;color:inherit;-webkit-tap-highlight-co
   <div class="hint" id="hint"><div class="glass"><svg viewBox="0 0 120 56" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 28h30M10 28l9-9M10 28l9 9"/><path d="M110 28H80M110 28l-9-9M110 28l-9 9"/><path d="M60 48V12M60 12l-9 9M60 12l9 9"/></svg><p id="hintT">Glisse pour changer de couloir</p></div></div>
 
   <div class="screen on" id="home">
+    <div class="topbar pe">
+      <button class="who glass" id="whoB"><i class="av" id="mAv">L</i><span><b id="mWho">Léo</b><em>Multiplicateur <u id="mMul">x1</u></em></span></button>
+      <div class="cur"><span class="pill glass"><i class="coin"></i><b id="mCoins">0</b></span><span class="pill glass"><i class="key"></i><b id="mKeys">0</b></span></div>
+    </div>
     <div class="logo"><b>SPLASH</b><b>RUSH</b><svg class="wave" viewBox="0 0 170 16"><path d="M2 9c14-9 28 9 42 0s28 9 42 0 28 9 42 0 28 9 40 0" fill="none" stroke="#19d3e6" stroke-width="5" stroke-linecap="round"/></svg></div>
     <div class="dock pe">
       <button class="cbtn" id="chalB" hidden></button>
-      <div class="missions glass"><h4>Missions <b id="mMul">x1</b></h4><div id="mList"></div></div>
-      <div class="statrow glass"><div><span>Meilleur score</span><b id="mBest">0</b></div><div class="r"><span>Pièces · Clés</span><b><i class="coin"></i><span id="mCoins">0</span>&nbsp;<i class="key"></i><span id="mKeys">0</span></b></div></div>
-      <button class="play" id="playB">JOUER</button>
+      <div class="missions glass" id="mPanel"><button class="mhead" id="misB"><span>Missions</span><i class="mbar"><i id="mBar"></i></i><b id="mCount">0/3</b><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path id="mChev" d="M6 15l6-6 6 6"/></svg></button><div id="mList"></div></div>
+      <button class="play big" id="playB">JOUER<small>Record&nbsp;<span id="mBest">0</span></small></button>
       <button class="cbtn" id="homeChest" hidden>Ouvrir mes coffres <span>0</span></button>
       <div class="tiles t4">
         <button class="tile glass" id="gB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15h18l-2.5 4.5h-13z"/><path d="M6 15l2-6h8l3 6"/><path d="M12 9V4"/></svg><span>Garage</span><i class="dot" id="gDot" hidden></i></button>
@@ -300,6 +319,6 @@ button{font-family:inherit;cursor:pointer;color:inherit;-webkit-tap-highlight-co
 </div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script>
-<script>window.BUILD='1796744822';window.GAME_SCRIPTS=['../shared/ocean.js','game.js'];</script>
-<script type="module" src="../shared/boot.js?v=1796744822"></script>
+<script>window.BUILD='1796744876';window.GAME_SCRIPTS=['../shared/ocean.js','game.js'];</script>
+<script type="module" src="../shared/boot.js?v=1796744876"></script>
 </body></html>

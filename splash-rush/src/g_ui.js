@@ -1,7 +1,8 @@
 /* ===================== SPLASH RUSH v3 — menus ===================== */
 const UPC=[300,800,2000,5000,12000];let gDrag=0;
 const fmt=n=>Number(n).toLocaleString('fr-FR');
-const renderHome=()=>{$('mBest').textContent=fmt(S.best);$('mCoins').textContent=fmt(S.coins);$('mKeys').textContent=S.keys;$('mMul').textContent='x'+(S.mlevel+1);
+let misOpen=false;
+const renderHome=()=>{$('mBest').textContent=fmt(S.best);$('mCoins').textContent=fmt(S.coins);$('mKeys').textContent=S.keys;$('mMul').textContent='x'+(S.mlevel+1);const P0=PILOTS[S.pilot]||PILOTS[0];$('mWho').textContent=S.name||P0.n;$('mAv').textContent=P0.n[0];$('mAv').style.background=P0.o.shirt;const dn=S.mset.filter(m=>m.done).length;$('mCount').textContent=dn+'/3';$('mBar').style.width=(S.mset.reduce((a,m)=>a+Math.min(1,m.p/m.n),0)/3*100)+'%';$('mPanel').classList.toggle('closed',!misOpen);
  $('gDot').hidden=!(BOATS.some((b,i)=>!S.own.includes(i)&&S.coins>=b.price)||PILOTS.some((p,i)=>!S.pilots.includes(i)&&S.coins>=p.price));$('uDot').hidden=!PK.some(k=>S.up[k]<5&&S.coins>=UPC[S.up[k]]);
  $('mList').innerHTML=S.mset.map(m=>`<div class="mi${m.done?' done':''}"><i></i><span>${mText(m)}</span><b>${m.done?'✓':fmt(Math.min(m.p,m.n))+'/'+fmt(m.n)}</b></div>`).join('');
  $('chalB').hidden=!CHAL;if(CHAL)$('chalB').textContent=(CHAL.n||'Un ami')+' te défie : '+fmt(CHAL.p)+' pts sur ce parcours';
@@ -10,7 +11,7 @@ const ownedPaints=b=>S.pown[b]||[0];
 const bars=v=>`<div class="bars">${[1,2,3,4,5].map(i=>`<i class="${i<=v?'on':''}"></i>`).join('')}</div>`;
 const renderGarage=()=>{$('gCoins').textContent=fmt(S.coins);$('tabB').classList.toggle('on',gTab==='boats');$('tabP').classList.toggle('on',gTab==='pilots');
  if(gTab==='pilots'){const p=PILOTS[gIdx],own=S.pilots.includes(gIdx);$('gName').textContent=p.n;$('gSub').textContent=p.s;$('gDots').innerHTML=PILOTS.map((_,i)=>`<i class="${i===gIdx?'on':''}"></i>`).join('');
-  $('gStats').innerHTML=`<div><span>Bateau</span><b>${BOATS[S.boat].n}</b></div><div><span>Style</span>${bars(1+Math.min(4,gIdx))}</div><div><span>Rareté</span>${bars(1+Math.min(4,Math.floor(gIdx*.9)))}</div>`;
+  $('gStats').innerHTML=`<div style="grid-column:span 2"><span>Signature</span><b style="font-size:15px;white-space:normal">${p.t}</b></div><div><span>Rareté</span>${bars(1+Math.min(4,Math.floor(gIdx*.9)))}</div>`;
   $('gPaintsWrap').hidden=true;const a=$('gAct');a.className='play sm';a.disabled=false;
   if(!own){a.innerHTML=`DÉBLOQUER<small><i class="coin"></i>${fmt(p.price)}</small>`;a.disabled=S.coins<p.price}else if(S.pilot===gIdx){a.className='play sm tq';a.innerHTML='ÉQUIPÉ';a.disabled=true}else{a.className='play sm tq';a.innerHTML='CHOISIR'}
   const keep=S.pilot;S.pilot=gIdx;setBoat(S.boat,S.paint[S.boat]||0);S.pilot=keep;return}
@@ -53,6 +54,7 @@ const openChest=()=>{if(!S.chests)return;S.chests--;const r=Math.random();let tx
 const showChest=from=>{chestFrom=from;show('chestM');openChest()};
 $('cMore').onclick=openChest;$('cClose').onclick=()=>{if(chestFrom==='over'){show('over');$('oChest').hidden=!S.chests;$('oChest').querySelector('span').textContent=S.chests}else{show('home');renderHome()}};
 $('oChest').onclick=()=>showChest('over');$('homeChest').onclick=()=>showChest('home');
+$('misB').onclick=()=>{misOpen=!misOpen;SFX.click();renderHome()};$('whoB').onclick=()=>{$('gB').onclick();$('tabP').onclick()};
 $('playB').onclick=startRun;$('againB').onclick=startRun;$('shareB').onclick=shareRun;$('chalB').onclick=startRun;
 $('gB').onclick=()=>{initAudio();SFX.click();st='garage';camMode='garage';gTab='boats';gIdx=S.boat;gPaint=S.paint[gIdx]||0;show('garage');renderGarage()};
 $('oG').onclick=()=>{toMenu();$('gB').onclick()};$('oM').onclick=()=>{SFX.click();toMenu()};
