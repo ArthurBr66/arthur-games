@@ -146,5 +146,5 @@ const buildBoat=(t,pi,noCrew)=>{const key=t+'-'+pi+(noCrew?'n':'-p'+S.pilot);if(
  if(t===2){const sp=textTex('MARLIN · RACING','#111317','#ffc400','900 50px Arial',512,72);[-1,1].forEach(s=>{const hh=hAt(H,-1.4);decal(g,sp,1.2,.17,s*(hh.hw+.012),.42,-1.4,s*Math.PI/2)})}
  if(t===5){const glow=new THREE.PointLight(0x19d3e6,0,6,2);glow.position.set(0,-.2,0);g.add(glow);g.userData.under=glow}
  if(crew){const sc=new THREE.Mesh(new THREE.PlaneGeometry(.09,.5,1,6).translate(0,-.25,0),MS(LV.a==='#ffffff'?'#d0101e':LV.a,.8,0,{side:THREE.DoubleSide}));sc.position.set(.04,.55,.06);sc.rotation.x=1.25;crew.J.neck.add(sc);crew.root.userData.scarf=sc;crew.J.head.scale.setScalar(1.1)}
- g.traverse(c=>{if(c.isMesh){c.castShadow=true;c.receiveShadow=true}});g.userData.L=L;g.userData.hw=hw;g.userData.crew=crew;g.userData.props=props;BCACHE[key]=g;return g};
+ g.traverse(c=>{if(c.isMesh){c.castShadow=true;c.receiveShadow=true}});g.userData.L=L;g.userData.hw=hw;g.userData.crew=crew;g.userData.props=props;try{bake(g)}catch(e){console.warn('bake boat',e)}BCACHE[key]=g;return g};
 
