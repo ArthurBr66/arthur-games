@@ -416,7 +416,7 @@ B.bargeOn=()=>{const g=new THREE.Group(),{D}=BARGE,L=16,W=2.75;const hull=M(new 
  g.userData={z0:-L/2,z1:L/2+1.2,ramp:0,deck:D+2.5,len:L};return g};
 /* stone bridge: duck to pass under */
 const stoneM=MS("#b8ab96",.85,0,{map:rockT,normalMap:rockN});setPBR(stoneM,'stone',[6,1.2]);
-B.bridge=()=>{const g=new THREE.Group(),W=44,top=2.55,clear=1.22;const sh=new THREE.Shape();sh.moveTo(-W/2,-1.2);sh.lineTo(W/2,-1.2);sh.lineTo(W/2,top);sh.lineTo(-W/2,top);sh.closePath();
+B.bridge=()=>{const g=new THREE.Group(),W=44,top=2.55,clear=1.22;const sh=new THREE.Shape();sh.moveTo(-W/2,-1.8);sh.lineTo(W/2,-1.8);sh.lineTo(W/2,top);sh.lineTo(-W/2,top);sh.closePath();
  [-1,0,1].forEach(l=>{const cx=l*LANE,hw=1.42,hp=new THREE.Path();hp.moveTo(cx-hw,-1.2);hp.lineTo(cx+hw,-1.2);hp.lineTo(cx+hw,clear-.55);hp.absellipse(cx,clear-.55,hw,.55,0,Math.PI,false);hp.lineTo(cx-hw,-1.2);sh.holes.push(hp)});
  const eg=new THREE.ExtrudeGeometry(sh,{depth:3,bevelEnabled:true,bevelSize:.06,bevelThickness:.06,bevelSegments:2,curveSegments:16});eg.translate(0,0,-1.5);const m=new THREE.Mesh(eg,stoneM);m.castShadow=m.receiveShadow=true;g.add(m);
  g.add(M(new THREE.BoxGeometry(W,.5,.35),stoneM,0,top+.25,1.35));g.add(M(new THREE.BoxGeometry(W,.5,.35),stoneM,0,top+.25,-1.35));
@@ -827,7 +827,7 @@ let gd0=null;cv.addEventListener('pointerdown',e=>{if(st==='garage')gd0=e.client
 const resize=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const dpr=Math.min(devicePixelRatio||1,S.hq?(TIER>=2?1.75:1.6):1.2);renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);renderer.shadowMap.enabled=true;camera.aspect=w/h;camera.updateProjectionMatrix();PT.mat.uniforms.uScale.value=h*dpr/(2*Math.tan(camera.fov*Math.PI/360));oc.resize(w,h,S.hq);if(composer){composer.setPixelRatio(dpr);composer.setSize(w,h);bloom&&bloom.setSize(w*dpr/2,h*dpr/2)}};
 new ResizeObserver(resize).observe(cv);
 let last=0,booted=false;
-const loop=t=>{const dt=last?Math.min(.05,(t-last)/1000):.016;last=t;try{update(dt)}catch(err){console.error(err)}
+const loop=t=>{const dt=last?Math.min(.05,(t-last)/1000):.016;last=t;try{if(!window.__freeze)update(dt)}catch(err){console.error(err)}
  try{oc.reflect([PT.pts,wakeMesh,shieldM])}catch(err){console.error(err)}if(composer)composer.render(dt);else renderer.render(scene,camera);requestAnimationFrame(loop)};
 const boot2=()=>{if(booted)return;booted=true;chaser=buildChaser();chaser.visible=false;scene.add(chaser);
  blendBio(0,1,0);bioIdx=0;st='menu';prewarm();setBoat(S.boat,S.paint[S.boat]||0);renderHome();

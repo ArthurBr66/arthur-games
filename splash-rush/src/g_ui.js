@@ -67,7 +67,7 @@ let gd0=null;cv.addEventListener('pointerdown',e=>{if(st==='garage')gd0=e.client
 const resize=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const dpr=Math.min(devicePixelRatio||1,S.hq?(TIER>=2?1.75:1.6):1.2);renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);renderer.shadowMap.enabled=true;camera.aspect=w/h;camera.updateProjectionMatrix();PT.mat.uniforms.uScale.value=h*dpr/(2*Math.tan(camera.fov*Math.PI/360));oc.resize(w,h,S.hq);if(composer){composer.setPixelRatio(dpr);composer.setSize(w,h);bloom&&bloom.setSize(w*dpr/2,h*dpr/2)}};
 new ResizeObserver(resize).observe(cv);
 let last=0,booted=false;
-const loop=t=>{const dt=last?Math.min(.05,(t-last)/1000):.016;last=t;try{update(dt)}catch(err){console.error(err)}
+const loop=t=>{const dt=last?Math.min(.05,(t-last)/1000):.016;last=t;try{if(!window.__freeze)update(dt)}catch(err){console.error(err)}
  try{oc.reflect([PT.pts,wakeMesh,shieldM])}catch(err){console.error(err)}if(composer)composer.render(dt);else renderer.render(scene,camera);requestAnimationFrame(loop)};
 const boot2=()=>{if(booted)return;booted=true;chaser=buildChaser();chaser.visible=false;scene.add(chaser);
  blendBio(0,1,0);bioIdx=0;st='menu';prewarm();setBoat(S.boat,S.paint[S.boat]||0);renderHome();

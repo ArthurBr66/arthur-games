@@ -56,7 +56,7 @@ B.bargeOn=()=>{const g=new THREE.Group(),{D}=BARGE,L=16,W=2.75;const hull=M(new 
  g.userData={z0:-L/2,z1:L/2+1.2,ramp:0,deck:D+2.5,len:L};return g};
 /* stone bridge: duck to pass under */
 const stoneM=MS("#b8ab96",.85,0,{map:rockT,normalMap:rockN});setPBR(stoneM,'stone',[6,1.2]);
-B.bridge=()=>{const g=new THREE.Group(),W=44,top=2.55,clear=1.22;const sh=new THREE.Shape();sh.moveTo(-W/2,-1.2);sh.lineTo(W/2,-1.2);sh.lineTo(W/2,top);sh.lineTo(-W/2,top);sh.closePath();
+B.bridge=()=>{const g=new THREE.Group(),W=44,top=2.55,clear=1.22;const sh=new THREE.Shape();sh.moveTo(-W/2,-1.8);sh.lineTo(W/2,-1.8);sh.lineTo(W/2,top);sh.lineTo(-W/2,top);sh.closePath();
  [-1,0,1].forEach(l=>{const cx=l*LANE,hw=1.42,hp=new THREE.Path();hp.moveTo(cx-hw,-1.2);hp.lineTo(cx+hw,-1.2);hp.lineTo(cx+hw,clear-.55);hp.absellipse(cx,clear-.55,hw,.55,0,Math.PI,false);hp.lineTo(cx-hw,-1.2);sh.holes.push(hp)});
  const eg=new THREE.ExtrudeGeometry(sh,{depth:3,bevelEnabled:true,bevelSize:.06,bevelThickness:.06,bevelSegments:2,curveSegments:16});eg.translate(0,0,-1.5);const m=new THREE.Mesh(eg,stoneM);m.castShadow=m.receiveShadow=true;g.add(m);
  g.add(M(new THREE.BoxGeometry(W,.5,.35),stoneM,0,top+.25,1.35));g.add(M(new THREE.BoxGeometry(W,.5,.35),stoneM,0,top+.25,-1.35));
