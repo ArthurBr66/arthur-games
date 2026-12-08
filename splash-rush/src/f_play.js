@@ -180,7 +180,7 @@ const startRun=()=>{initAudio();clearWorld();D=0;nx={...NX0};WK.length=0;SEED=CH
  boatRoot.rotation.set(0,0,0);curSpeed=12;setBoat(S.boat,S.paint[S.boat]||0);prewarm();
  chase.d=6.6;chase.target=6.6;chase.t=2.4;chase.show=true;
  st='play';camMode='play';show(null);$('hud').classList.add('on');$('tgt').hidden=!CHAL;if(CHAL)$('tgt').textContent='Objectif '+CHAL.p.toLocaleString('fr-FR');S.runs++;save();hint(S.runs<=3);SFX.click()};
-const toMenu=()=>{boatRoot.rotation.set(0,0,0);pl.crash=false;st='menu';camMode='menu';$('hud').classList.remove('on');$('pows').innerHTML='';clearWorld();D=0;nx={...NX0};prewarm();setBoat(S.boat,S.paint[S.boat]||0);show('home');renderHome()};
+const toMenu=()=>{$('danger').classList.remove('on');boatRoot.rotation.set(0,0,0);pl.crash=false;st='menu';camMode='menu';$('hud').classList.remove('on');$('pows').innerHTML='';clearWorld();D=0;nx={...NX0};prewarm();setBoat(S.boat,S.paint[S.boat]||0);show('home');renderHome()};
 const pause=()=>{if(st!=='play')return;st='pause';show('pause');if(A.ctx)A.ctx.suspend()};
 const resume=()=>{if(st!=='pause')return;st='play';show(null);if(A.ctx)A.ctx.resume()};
 const crash=why=>{if(pl.crash)return;pl.crash=true;pl.ct=0;pl.why=why;shake=1;SFX.crash();buzz('crash');splash(pl.x,.2+pl.y,0,60,3.2);for(let i=0;i<20;i++)PT.emit(pl.x,.6+pl.y,0,rnd(-4,4),rnd(2,6),rnd(-3,3),1.2,.15,.1,C('#7a5a3a'),4,1);flashFx(.6);chase.target=6.4};
@@ -199,7 +199,7 @@ const finish=()=>{st='over';S.coins+=runCoins;S.keys+=runKeys;S.chests+=runChest
  const cr=$('oChal');if(CHAL){cr.hidden=false;cr.textContent=sc>=CHAL.p?('Tu as battu '+(CHAL.n||'ton ami')+' ('+CHAL.p.toLocaleString('fr-FR')+') !'):('Il te manque '+(CHAL.p-sc).toLocaleString('fr-FR')+' points pour battre '+(CHAL.n||'ton ami'));cr.className='chal '+(sc>=CHAL.p?'win':'lose')}else cr.hidden=true;
  $('oChest').hidden=!S.chests;$('oChest').querySelector('span').textContent=S.chests;
  $('oTip').textContent=pick(['Glisse vers le bas pour te baisser sous les ponts et les filets.','Monte sur les barges par leur rampe jaune : là-haut, personne ne te gêne.','Deux accrochages trop rapprochés et les garde-côtes t’attrapent.','Termine tes 3 missions pour faire grimper ton multiplicateur.','Les clés violettes te permettent de continuer après un choc.','Frôler un obstacle rapporte des points bonus, enchaîne-les pour un combo.']);
- $('hud').classList.remove('on');show('over')};
+ $('hud').classList.remove('on');$('danger').classList.remove('on');show('over')};
 const flashFx=a=>{const f=$('flash');f.style.transition='none';f.style.opacity=a;requestAnimationFrame(()=>{f.style.transition='opacity .5s';f.style.opacity=0})};
 const popTxt=(t,col)=>{const p=$('pop');p.textContent=t;p.style.color=col||'#fff';p.classList.remove('on');void p.offsetWidth;p.classList.add('on')};
 let bannerT=0;const banner=(s,t)=>{$('bnS').textContent=s;$('bnT').textContent=t;$('banner').classList.add('on');clearTimeout(bannerT);bannerT=setTimeout(()=>$('banner').classList.remove('on'),2600)};
@@ -294,11 +294,11 @@ const update=dt=>{
  /* camera */
  shake*=Math.pow(.02,dt);const sk=shake*.4;let cp,lk;
  if(camMode==='play'){cp=tmpV.set(pl.x*.6,5+pl.y*.6,11.5+(PWR.turbo>0?1.4:0)-spdF*.8);lk=tmpL.set(pl.x*.75,1.2+pl.y*.6,-16)}
- else if(camMode==='garage'){const a=T*.22+gDrag;cp=tmpV.set(Math.sin(a)*8.2,3.4,Math.cos(a)*8.2);lk=tmpL.set(0,-1.9,0)}
+ else if(camMode==='garage'){const a=T*.22+gDrag+.6;cp=tmpV.set(Math.sin(a)*11,3.2,Math.cos(a)*11);lk=tmpL.set(0,-2.4,0)}
  else{const a=T*.1;cp=tmpV.set(Math.sin(a)*9,3.6,Math.cos(a)*7+4);lk=tmpL.set(0,-1.2,-1)}
  const kf=1-Math.exp(-dt*(camMode==='play'?7:2.5));camPos.lerp(cp,kf);camLook.lerp(lk,kf);
  camera.position.set(camPos.x+(Math.random()-.5)*sk,camPos.y+(Math.random()-.5)*sk,camPos.z);camera.lookAt(camLook);if(camMode==='play')camera.rotateZ(-pl.vx*.008);
- const fovT=camMode==='play'?60+spdF*10+(PWR.turbo>0?12:0):camMode==='garage'?46:55;fovNow+=(fovT-fovNow)*Math.min(1,dt*3);if(Math.abs(camera.fov-fovNow)>.05){camera.fov=fovNow;camera.updateProjectionMatrix();PT.mat.uniforms.uScale.value=cv.clientHeight*renderer.getPixelRatio()/(2*Math.tan(fovNow*Math.PI/360))}
+ const fovT=camMode==='play'?60+spdF*10+(PWR.turbo>0?12:0):camMode==='garage'?58:58;fovNow+=(fovT-fovNow)*Math.min(1,dt*3);if(Math.abs(camera.fov-fovNow)>.05){camera.fov=fovNow;camera.updateProjectionMatrix();PT.mat.uniforms.uScale.value=cv.clientHeight*renderer.getPixelRatio()/(2*Math.tan(fovNow*Math.PI/360))}
  oc.sky.position.copy(camera.position);
  if(vigPass){vigPass.uniforms.uT.value=T;vigPass.uniforms.uDanger.value+=((danger?1:0)-vigPass.uniforms.uDanger.value)*Math.min(1,dt*4);vigPass.uniforms.uSpeed.value=st==='play'?clamp((curSpeed-28)/14,0,1)*.9+(PWR.turbo>0?.6:0):0}
  if(eng&&A.ctx){const run=st==='play'&&!pl.crash;eng.o1.frequency.value=40+curSpeed*2.6+(pl.air?18:0)+(PWR.turbo>0?20:0);eng.o2.frequency.value=eng.o1.frequency.value;eng.ef.frequency.value=260+curSpeed*28+(pl.air?500:0);eng.eg.gain.value=lerp(eng.eg.gain.value,run?.05:(st==='menu'||st==='garage')?.018:0,dt*3)}
