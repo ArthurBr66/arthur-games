@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>probe</title><pre id="o">running…</pre>
+<script>
+const J='https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/';
+const P='https://dl.polyhaven.org/file/ph-assets/';
+const U=[J+'models/gltf/Flamingo.glb',J+'models/gltf/Parrot.glb',J+'models/gltf/Stork.glb',J+'models/gltf/Soldier.glb',J+'models/gltf/Xbot.glb',J+'models/gltf/RobotExpressive/RobotExpressive.glb',J+'textures/waternormals.jpg',
+J+'textures/equirectangular/venice_sunset_1k.hdr',J+'textures/equirectangular/quarry_01_1k.hdr',J+'textures/equirectangular/blouberg_sunrise_2_1k.hdr',J+'textures/equirectangular/royal_esplanade_1k.hdr',J+'textures/equirectangular/moonless_golf_1k.hdr',
+P+'HDRIs/hdr/2k/kloofendal_48d_partly_cloudy_puresky_2k.hdr',P+'HDRIs/hdr/1k/qwantani_puresky_1k.hdr',P+'HDRIs/hdr/1k/belfast_sunset_puresky_1k.hdr',P+'HDRIs/hdr/1k/kloppenheim_02_puresky_1k.hdr',P+'HDRIs/hdr/1k/satara_night_no_lamps_1k.hdr',
+P+'Textures/jpg/1k/rock_face/rock_face_diff_1k.jpg',P+'Textures/jpg/1k/coast_sand_rocks_02/coast_sand_rocks_02_diff_1k.jpg',P+'Models/gltf/1k/boulder_01/boulder_01_1k.gltf',P+'Models/gltf/1k/rock_moss_set_01/rock_moss_set_01_1k.gltf',P+'Models/gltf/1k/coast_land_rocks_01/coast_land_rocks_01_1k.gltf',
+'https://api.polyhaven.com/assets?t=models&c=rocks','https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js','https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/objects/Water.js',
+'https://cdn.jsdelivr.net/gh/KhronosGroup/glTF-Sample-Assets@main/Models/Fox/glTF-Binary/Fox.glb','https://cdn.jsdelivr.net/gh/KenneyNL/Starter-Kit-3D-Platformer@main/README.md'];
+(async()=>{const out=[];for(const u of U){try{const r=await fetch(u,{method:'GET'});const b=await r.arrayBuffer();out.push(r.status+' '+b.byteLength+' '+u)}catch(e){out.push('ERR '+e.message+' '+u)}}document.getElementById('o').textContent=out.join('\n');window.__done=out})();
+</script>
