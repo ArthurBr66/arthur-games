@@ -24,7 +24,7 @@ const buzz=k=>vibe(S.vib,HAP[k]||[8]);
 let st='load',ph='none',T=0,level=0,h=12,total=0,streak=0,perfects=0,revives=0,timeScale=1,phT=0,lastFail='',bestDive=0,diveCount=0;
 const D={y:0,z:0,vy:0,vz:0,th:0,L:0,tuck:0,hold:false,armed:false,tw:0,twT:0,inWater:false,E:0,feet:true,band:false};
 let gaugeT=0,gP=0,wnd=0,zEdge=0,zRock=0,zTgt=0,zBase=0,deckY=0,camPos=V3(30,16,90),camLook=V3(0,18,0),fov=55,shake=0;
-let REC=[],repI=0,lastScore=null;
+let REC=[],repI=0,lastScore=null,camSafeZ=0;
 const fallT=()=>{const vy=2.4,hc=deckY+.95;return (vy+Math.sqrt(vy*vy+2*G*(hc-.3)))/G};
 const pForZ=z=>{const t=fallT();return clamp(((z-zEdge-.125*wnd*t*t)/t-.4)/1.6,0,1)};
 const gSpeed=()=>2.4+Math.min(2,level*.17);
@@ -32,7 +32,7 @@ const placeDive=()=>{h=hLvl(level);deckY=h;const zc=surfZ(0,h);PLATFORM.position
  zRock=Math.max(zBase+1.4,zEdge+.4*ft+.18*1.6*ft);zTgt=zEdge+.4*ft+(.6+(R()-.4)*.16)*1.6*ft;
  shelf.children.forEach((r,i)=>{const f=(i%5)/4;r.position.set(rnd(-3,3),-1.4,zBase+f*(zRock-zBase)*.95);r.rotation.y=rnd(0,6)});
  buoy.position.set(0,0,zTgt);safety.forEach((s,i)=>{s.x=(i?1:-1)*3.4;s.z=zTgt+(i?1.5:-1)});
- PLATFORM.userData.sign.material.map=textTex(h+' M','#fff','#111','900 80px Lilita One,Arial',256,112)};
+ camSafeZ=Math.max(zEdge-3.3,surfZ(1.3,deckY+2.2)+1.2,surfZ(1.3,deckY+3.5)+.8,surfZ(0,deckY+1)+.9);PLATFORM.userData.sign.material.map=textTex(h+' M','#fff','#111','900 80px Lilita One,Arial',256,112)};
 const setupDive=()=>{placeDive();wnd=level<2?0:(R()*2-1)*Math.min(1.2,.25+level*.12);for(let i=0;i<4;i++){const a=pForZ(zTgt),b=pForZ(zRock+.4);if(a>.86||a<b+.14)wnd*=.5}
  Object.assign(D,{y:deckY+.95,z:zEdge-.35,vy:0,vz:0,th:0,tuck:0,hold:false,armed:false,tw:0,twT:0,inWater:false,E:0,band:false});
  diverG.position.set(0,D.y,D.z);diverG.rotation.set(0,0,0);diverTw.rotation.set(0,0,0);pose(POSE.stand);
@@ -155,9 +155,9 @@ const update=rdt=>{T+=rdt;WU.uT.value=T;FT.value=T;mixers.forEach(m=>m.update(rd
  /* camera */
  let cp,lk,f=55,k=3;
  if(st==='divers'){const wp=diver.J.head.getWorldPosition(V3()),a=T*.25+.6;cp=tmpV.set(wp.x+Math.sin(a)*2.6,wp.y+.1,wp.z+Math.cos(a)*2.6);lk=tmpL.set(wp.x,wp.y-.85,wp.z);f=50;k=3}
- else if(st!=='play'||ph==='none'){const a=T*.05;cp=tmpV.set(Math.sin(a)*14+12,deckY*.55+6+Math.sin(T*.13)*2,zEdge+34+Math.cos(a)*8);lk=tmpL.set(0,deckY*.62,zEdge-2);f=50;k=1.5}
- else if(ph==='intro'){const t=smooth(0,1.5,phT);cp=tmpV.set(lerp(10+h*.15,1.3,t),lerp(h*.55+3,deckY+2.15,t),lerp(zEdge+18,zEdge-3.4,t));lk=tmpL.set(lerp(0,-.5,t),lerp(deckY,h*.2,t),lerp(zEdge,zEdge+16,t));k=4;f=lerp(50,62,t)}
- else if(ph==='ready'){cp=tmpV.set(1.3+Math.sin(T*.7)*.05,deckY+2.15+Math.sin(T*1.3)*.03,zEdge-3.3);lk=tmpL.set(-.5,h*.15,zEdge+15);k=4;f=64}
+ else if(st!=='play'||ph==='none'){const a=T*.05;cp=tmpV.set(Math.sin(a)*16+20,deckY*.5+5+Math.sin(T*.13)*2,zEdge+58+Math.cos(a)*8);lk=tmpL.set(0,deckY*.82,zEdge-4);f=50;k=1.5}
+ else if(ph==='intro'){const t=smooth(0,1.5,phT);cp=tmpV.set(lerp(10+h*.15,1.3,t),lerp(h*.55+3,deckY+2.15,t),lerp(zEdge+18,camSafeZ,t));lk=tmpL.set(lerp(0,-.5,t),lerp(deckY,h*.2,t),lerp(zEdge,zEdge+16,t));k=4;f=lerp(50,62,t)}
+ else if(ph==='ready'){cp=tmpV.set(1.3+Math.sin(T*.7)*.05,deckY+2.15+Math.sin(T*1.3)*.03,camSafeZ);lk=tmpL.set(-.5,h*.15,zEdge+15);k=4;f=64}
  else if(ph==='air'){const low=smooth(6,1.5,D.y);const sx=6.5+h*.16;cp=tmpV.set(lerp(sx,4.2,low),Math.max(lerp(D.y+1.4,1.1,low),.9),D.z-lerp(1.2+h*.05,-1.6,low));lk=tmpL.set(0,lerp(D.y-1.2,D.y-.3,low),D.z+lerp(.8,0,low));k=lerp(5,9,low);f=lerp(58,48,low)}
  else if(ph==='replay'){const a=-.9+repI/Math.max(1,REC.length)*1.6;cp=tmpV.set(Math.sin(a)*5.5,diverG.position.y+.6,diverG.position.z+Math.cos(a)*5.5);lk=tmpL.copy(diverG.position);k=6;f=46}
  else{const und=D.inWater&&phT>.25&&phT<2.1&&ph!=='score';cp=und?tmpV.set(3.4,-1.7,D.z+1.2):tmpV.set(5,2.6+phT*.4,D.z-4.5-phT*.4);lk=und?tmpL.set(0,Math.min(-.6,D.y),D.z):tmpL.set(0,0,D.z+1.5);k=und?5:2.5;f=52}
