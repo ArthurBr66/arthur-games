@@ -274,7 +274,11 @@ const bake=root=>{const keep=new Set();Object.entries(root.userData||{}).forEach
 /* ---------- cliff ---------- */
 const world=new THREE.Group();scene.add(world);
 let cliff=null,cliffMeshes=[],CLIFF_H=38;const ray=new THREE.Raycaster();
-const surfZ=(x,y)=>{ray.set(V3(x,y,200),V3(0,0,-1));const h=ray.intersectObjects(cliffMeshes,false);return h.length?h[0].point.z:0};
+/* front surface of the cliff, sampled once from the scan's vertices (fast lookups for camera and platform) */
+const SG={x0:-40,y0:-6,nx:81,ny:56,z:null};
+const buildSurf=meshes=>{const z=new Float32Array(SG.nx*SG.ny).fill(-1e9),v=new THREE.Vector3();meshes.forEach(m=>{m.updateMatrixWorld(true);const p=m.geometry.attributes.position;for(let i=0;i<p.count;i+=1){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);const cx=Math.round(v.x-SG.x0),cy=Math.round(v.y-SG.y0);if(cx<0||cy<0||cx>=SG.nx||cy>=SG.ny)continue;const k=cy*SG.nx+cx;if(v.z>z[k])z[k]=v.z}});
+ for(let pass=0;pass<4;pass++)for(let cy=0;cy<SG.ny;cy++)for(let cx=0;cx<SG.nx;cx++){const k=cy*SG.nx+cx;if(z[k]>-1e8)continue;let best=-1e9;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const X=cx+dx,Y=cy+dy;if(X>=0&&Y>=0&&X<SG.nx&&Y<SG.ny)best=Math.max(best,z[Y*SG.nx+X])});z[k]=best}SG.z=z};
+const surfZ=(x,y)=>{if(!SG.z){ray.set(V3(x,y,200),V3(0,0,-1));const h=ray.intersectObjects(cliffMeshes,false);return h.length?h[0].point.z:0}let m=-1e9;const cx=Math.round(x-SG.x0),cy=Math.round(y-SG.y0);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=clamp(cx+dx,0,SG.nx-1),Y=clamp(cy+dy,0,SG.ny-1);m=Math.max(m,SG.z[Y*SG.nx+X])}return m>-1e8?m:0};
 const jit=(g,amt,seed)=>{const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),f=1+amt*(Math.sin(x*4.1+y*2.3+seed)*Math.cos(z*3.7-x*1.3)+.5*Math.sin(y*7.3+z*5.1+seed));p.setXYZ(i,x*f,y*f,z*f)}g.computeVertexNormals();return g};
 let PLATFORM=null,shelf=null,buoy=null,safety=[],crowd=[],gulls=[],mixers=[],schools=[],rays=[];
 const buildWorld=i=>{const sp=SPOTS[i];world.clear();cliffMeshes=[];crowd=[];safety=[];gulls=[];mixers.length=0;schools=[];rays=[];
@@ -283,7 +287,7 @@ const buildWorld=i=>{const sp=SPOTS[i];world.clear();cliffMeshes=[];crowd=[];saf
   for(let k=-1;k<=1;k++){const c=k?base.clone(true):base;c.traverse(o=>{if(o.isMesh)cliffMeshes.push(o)});
    c.rotation.y=CLIFF_ROT+(k?Math.PI*.04*k:0);c.position.set(k*CLIFF_W*.92,-3,k?-6:0);if(k)c.scale.x*=k<0?-1:1;world.add(c)}}
  else{const m=M(new THREE.BoxGeometry(300,CLIFF_H+6,30),MS(sp.tint,.95),0,(CLIFF_H+6)/2-4,-15);world.add(m);cliffMeshes.push(m)}
- world.updateMatrixWorld(true);
+ world.updateMatrixWorld(true);SG.z=null;try{const mid=[];world.children.forEach(c=>{if(c.position.x===0)c.traverse(o=>{if(o.isMesh&&cliffMeshes.includes(o))mid.push(o)})});buildSurf(mid.length?mid:cliffMeshes)}catch(e){console.warn(e)}
  /* plateau on top */
  const top=M(new THREE.PlaneGeometry(400,140,40,14).rotateX(-Math.PI/2),MS(sp.veg,.95),0,CLIFF_H-3.2,-75);{const p=top.geometry.attributes.position;for(let k=0;k<p.count;k++)p.setY(k,p.getY(k)+Math.sin(p.getX(k)*.05)*1.5+Math.cos(p.getZ(k)*.08)*1.2)}top.geometry.computeVertexNormals();top.receiveShadow=true;world.add(top);
  if(sp.pines){const n=40,trG=new THREE.CylinderGeometry(.22,.38,1,7).translate(0,.5,0),caG=jit(new THREE.IcosahedronGeometry(1,2),.15,3);
@@ -524,6 +528,7 @@ const update=rdt=>{T+=rdt;WU.uT.value=T;FT.value=T;mixers.forEach(m=>m.update(rd
  else if(ph==='air'){const low=smooth(6,1.5,D.y);const sx=6.5+h*.16;cp=tmpV.set(lerp(sx,4.2,low),Math.max(lerp(D.y+1.4,1.1,low),.9),D.z-lerp(1.2+h*.05,-1.6,low));lk=tmpL.set(0,lerp(D.y-1.2,D.y-.3,low),D.z+lerp(.8,0,low));k=lerp(5,9,low);f=lerp(58,48,low)}
  else if(ph==='replay'){const a=-.9+repI/Math.max(1,REC.length)*1.6;cp=tmpV.set(Math.sin(a)*5.5,diverG.position.y+.6,diverG.position.z+Math.cos(a)*5.5);lk=tmpL.copy(diverG.position);k=6;f=46}
  else{const und=D.inWater&&phT>.25&&phT<2.1&&ph!=='score';cp=und?tmpV.set(3.4,-1.7,D.z+1.2):tmpV.set(5,2.6+phT*.4,D.z-4.5-phT*.4);lk=und?tmpL.set(0,Math.min(-.6,D.y),D.z):tmpL.set(0,0,D.z+1.5);k=und?5:2.5;f=52}
+ if(cp.y>-.5&&Math.abs(cp.x)<38){const sz=surfZ(cp.x,cp.y)+1.4;if(cp.z<sz)cp.z=sz}
  const kf=1-Math.exp(-rdt*k);camPos.lerp(cp,kf);camLook.lerp(lk,kf);fov+=(f-fov)*kf;
  shake*=Math.pow(.03,rdt);const sk=shake*.25;camera.position.set(camPos.x+(Math.random()-.5)*sk,camPos.y+(Math.random()-.5)*sk,camPos.z);camera.lookAt(camLook);
  if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix();PT.mat.uniforms.uScale.value=cv.clientHeight*renderer.getPixelRatio()/(2*Math.tan(fov*Math.PI/360))}

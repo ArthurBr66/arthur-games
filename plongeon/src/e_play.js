@@ -161,6 +161,7 @@ const update=rdt=>{T+=rdt;WU.uT.value=T;FT.value=T;mixers.forEach(m=>m.update(rd
  else if(ph==='air'){const low=smooth(6,1.5,D.y);const sx=6.5+h*.16;cp=tmpV.set(lerp(sx,4.2,low),Math.max(lerp(D.y+1.4,1.1,low),.9),D.z-lerp(1.2+h*.05,-1.6,low));lk=tmpL.set(0,lerp(D.y-1.2,D.y-.3,low),D.z+lerp(.8,0,low));k=lerp(5,9,low);f=lerp(58,48,low)}
  else if(ph==='replay'){const a=-.9+repI/Math.max(1,REC.length)*1.6;cp=tmpV.set(Math.sin(a)*5.5,diverG.position.y+.6,diverG.position.z+Math.cos(a)*5.5);lk=tmpL.copy(diverG.position);k=6;f=46}
  else{const und=D.inWater&&phT>.25&&phT<2.1&&ph!=='score';cp=und?tmpV.set(3.4,-1.7,D.z+1.2):tmpV.set(5,2.6+phT*.4,D.z-4.5-phT*.4);lk=und?tmpL.set(0,Math.min(-.6,D.y),D.z):tmpL.set(0,0,D.z+1.5);k=und?5:2.5;f=52}
+ if(cp.y>-.5&&Math.abs(cp.x)<38){const sz=surfZ(cp.x,cp.y)+1.4;if(cp.z<sz)cp.z=sz}
  const kf=1-Math.exp(-rdt*k);camPos.lerp(cp,kf);camLook.lerp(lk,kf);fov+=(f-fov)*kf;
  shake*=Math.pow(.03,rdt);const sk=shake*.25;camera.position.set(camPos.x+(Math.random()-.5)*sk,camPos.y+(Math.random()-.5)*sk,camPos.z);camera.lookAt(camLook);
  if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix();PT.mat.uniforms.uScale.value=cv.clientHeight*renderer.getPixelRatio()/(2*Math.tan(fov*Math.PI/360))}
