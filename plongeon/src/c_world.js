@@ -62,7 +62,7 @@ const buildWorld=i=>{const sp=SPOTS[i];world.clear();cliffMeshes=[];crowd=[];saf
  ['stork','flamingo'].forEach((k,n)=>{if(!GL[k])return;for(let a=0;a<3;a++){const inner=GL[k].scene.clone(true),b=prepModel(inner,k==='stork'?2.2:2.6,'max');b.traverse(o=>{if(o.isMesh)o.castShadow=false});const mx=new THREE.AnimationMixer(inner);const ac=mx.clipAction(GL[k].animations[0]);ac.play();ac.time=Math.random();mixers.push(mx);b.userData.o={r:rnd(20,40),y:rnd(CLIFF_H*.5,CLIFF_H+8),sp:rnd(.12,.22)*(a%2?1:-1),ph:rnd(0,6)};world.add(b);gulls.push(b)}});
  /* under water */
  for(let a=0;a<12;a++){const c=coralCluster();c.position.set(rnd(-24,24),-16,zb+rnd(8,46));c.scale.setScalar(rnd(1,1.8));bake(c);world.add(under(c))}
- for(let a=0;a<4;a++){const f=school(pick([['tang','regal','clown','parrot'],['sardine','sardine','snapper'],['parrot','regal','tang']]),Math.floor(rnd(24,40)));f.position.set(rnd(-12,12),rnd(-11,-5),zb+rnd(10,30));f.userData.c=f.position.clone();f.userData.ph=rnd(0,6);world.add(under(f));schools.push(f)}
+ for(let a=0;a<4;a++){const f=school(pick(pick([['tang','regal','clown','parrot'],['sardine','sardine','snapper'],['parrot','regal','tang']])),Math.floor(rnd(24,40)));f.position.set(rnd(-12,12),rnd(-11,-5),zb+rnd(10,30));f.userData.c=f.position.clone();f.userData.ph=rnd(0,6);world.add(under(f));schools.push(f)}
  const rm=new THREE.MeshBasicMaterial({color:0xfff6dd,transparent:true,opacity:.07,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false});
  for(let a=0;a<9;a++){const r=new THREE.Mesh(new THREE.CylinderGeometry(.4,rnd(1.5,3),18,12,1,true).translate(0,-9,0),rm);r.position.set(rnd(-12,12),0,zb+rnd(6,30));r.rotation.set(rnd(-.2,.2),0,rnd(-.25,.25));world.add(under(r));rays.push(r)}
  applySpot(i)};
